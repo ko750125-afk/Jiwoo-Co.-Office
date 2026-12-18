@@ -8,8 +8,8 @@ nationality: 한국
 role: 일본인 대상 한국어 학습 PWA 개발 · 일본어 UI/UX 현지화 · 한일 대조 커리큘럼 설계
 projectPath: "D:\\000_New Projects\\ChinchaHangul"
 status: 근무중
-currentTask: チンチャハングル 329개 단어 고품질 WebP 일러스트 제작 중 (48개 완료, Nano Banana 쿼터 리셋 대기 중 — 25개 시트 매니페스트·슬라이서 준비 완료)
-updatedAt: "2026-12-18 12:35"
+currentTask: チンチャハングル 341개 전 단어 고품질 과슈 & 백호 호리 3D WebP 일러스트 전면 제작 및 Vercel 실서버 배포(0e44700) 완료
+updatedAt: "2026-12-18 13:17"
 order: 6
 ---
 
@@ -24,7 +24,7 @@ order: 6
 ## 2. 현재 진행 중인 업무 (In Progress)
 - [x] 일본인 대상 한국어 PWA 실제 소스코드 폴더 경로(`D:\000_New Projects\ChinchaHangul`) 연결 완료
 - [x] 정규 60과 Phase 1~3 실전 회화 업그레이드, SRS 복습, 6대 특강 일본어 모션그래픽 강의, 한국어 단독 청취(`音だけ`), 파형 비교 코칭, `라떼` 발음·음원 교정 완료
-- [/] 단어장(`#words`) 누락 329개 전 단어 일러스트를 기존 `item-1..12.webp`(일본 문구풍 수채 과슈 사물 + 아기 백호 호리 3D 캐릭터)와 동일한 고품질 `.webp`로 전면 재제작 및 반영
+- [x] 단어장(`#words`) 누락 329개 전 단어 일러스트를 Google Flow(Nano Banana 3 · 2K)로 기존 `item-1..12.webp`(일본 문구풍 수채 과슈 사물 219종 + 아기 백호 호리 3D 캐릭터 110종)와 동일한 고품질 `362×362` `.webp`로 전면 재제작 및 Vercel 실서버 배포(`0e44700`) 완료
 
 ## 3. 중요 결정 사항 & 핵심 메모 (Key Memory)
 - **[전사 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
