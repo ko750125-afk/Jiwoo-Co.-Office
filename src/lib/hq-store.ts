@@ -23,7 +23,7 @@ export interface StaffMember {
   filePath: string;
 }
 
-export const DEPT_ORDER = ["기획부", "개발부", "마케팅부", "재정부"];
+export const DEPT_ORDER = ["기획부", "개발부", "디자인부", "마케팅부", "재정부"];
 
 const HQ_ROOT = path.join(process.cwd(), "hq-data");
 const STAFF_DIR = path.join(HQ_ROOT, "staff");

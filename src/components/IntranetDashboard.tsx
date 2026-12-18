@@ -20,6 +20,7 @@ import {
   Maximize2,
   Megaphone,
   Monitor,
+  Palette,
   PhoneCall,
   Plus,
   RefreshCw,
@@ -40,7 +41,7 @@ interface Props {
   hqPath: string;
 }
 
-const DEFAULT_DEPTS = ["기획부", "개발부", "마케팅부", "재정부"];
+const DEFAULT_DEPTS = ["기획부", "개발부", "디자인부", "마케팅부", "재정부"];
 
 const NATIONALITY_BADGE: Record<string, { code: string; label: string }> = {
   한국: { code: "KR", label: "한국" },
@@ -56,6 +57,7 @@ const HOBBY_CAPTION: Record<string, string> = {
   nihao: "밤 일상 · 도심 야경 오픈카 드라이브",
   hello: "주말 취미 · 선셋 럭셔리 요트 세일링",
   hansejong: "주말 일상 · 루프탑 인피니티풀 수영",
+  hwanggeumbi: "주말 취미 · 컨트리클럽 골프 라운딩",
   honggwanggo: "밤 취미 · 스픽이지 재즈 & 위스키 바",
   yugudok: "밤 취미 · 루프탑 라운지 DJ 디제잉",
   insuta: "일상 루틴 · 고층 시티뷰 피트니스 웨이트",
@@ -70,6 +72,7 @@ const SHORT_SPEECH_FALLBACK: Record<string, string> = {
   nihao: "니하오! 중국어 PWA 대기중",
   hello: "Hello! 영어 PWA 대기중",
   hansejong: "일본향 한국어 앱 대기중!",
+  hwanggeumbi: "황금비율 비주얼 에셋 대기!",
   honggwanggo: "구글 애즈 효율 분석 대기!",
   yugudok: "유튜브 자동 업로드 스탠바이",
   insuta: "인스타 릴스 업로드 대기중",
@@ -96,25 +99,16 @@ const ROOM_CONFIG: Record<
     rugBg: "bg-[#f6f9f7]/90",
     borderAccent: "border-[#99bfb3]",
     gridCols: "grid-cols-1 sm:grid-cols-2",
-    colSpan: "xl:col-span-5",
+    colSpan: "xl:order-1 xl:col-span-6",
   },
-  개발부: {
-    roomNo: "ROOM 802",
-    subtitle: "Global Language PWA Lab (1~4팀)",
-    headerBg: "bg-[#1e3a5f] text-white",
-    rugBg: "bg-[#f5f8fc]/90",
-    borderAccent: "border-[#9fb6d4]",
-    gridCols: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
-    colSpan: "xl:col-span-7",
-  },
-  마케팅부: {
-    roomNo: "ROOM 803",
-    subtitle: "Ads & Content Automation Studio",
-    headerBg: "bg-[#7c2d12] text-white",
-    rugBg: "bg-[#fdf8f5]/90",
-    borderAccent: "border-[#d8b09c]",
-    gridCols: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
-    colSpan: "xl:col-span-8",
+  디자인부: {
+    roomNo: "ROOM 805",
+    subtitle: "Brand & Visual Art Atelier",
+    headerBg: "bg-[#4a2545] text-white",
+    rugBg: "bg-[#fcf8fb]/90",
+    borderAccent: "border-[#cfaec9]",
+    gridCols: "grid-cols-1",
+    colSpan: "xl:order-2 xl:col-span-3",
   },
   재정부: {
     roomNo: "ROOM 804",
@@ -123,7 +117,25 @@ const ROOM_CONFIG: Record<
     rugBg: "bg-[#fcfaf2]/90",
     borderAccent: "border-[#d4c08d]",
     gridCols: "grid-cols-1",
-    colSpan: "xl:col-span-4",
+    colSpan: "xl:order-3 xl:col-span-3",
+  },
+  개발부: {
+    roomNo: "ROOM 802",
+    subtitle: "Global Language PWA Lab (1~4팀)",
+    headerBg: "bg-[#1e3a5f] text-white",
+    rugBg: "bg-[#f5f8fc]/90",
+    borderAccent: "border-[#9fb6d4]",
+    gridCols: "grid-cols-1 sm:grid-cols-2",
+    colSpan: "xl:order-4 xl:col-span-6",
+  },
+  마케팅부: {
+    roomNo: "ROOM 803",
+    subtitle: "Ads & Content Automation Studio",
+    headerBg: "bg-[#7c2d12] text-white",
+    rugBg: "bg-[#fdf8f5]/90",
+    borderAccent: "border-[#d8b09c]",
+    gridCols: "grid-cols-1 sm:grid-cols-2",
+    colSpan: "xl:order-5 xl:col-span-6",
   },
 };
 
@@ -134,6 +146,8 @@ function getDeskPropIcon(id: string, dept: string) {
     case "guchulsi":
     case "insuta":
       return <Smartphone className="h-3.5 w-3.5 text-[#86efac]" />;
+    case "hwanggeumbi":
+      return <Palette className="h-3.5 w-3.5 text-[#f9a8d4]" />;
     case "honggwanggo":
       return <Megaphone className="h-3.5 w-3.5 text-[#fdba74]" />;
     case "yugudok":
@@ -702,7 +716,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                     </div>
                   </div>
 
-                  <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-5">
                     {departments.map((dept) => {
                       const deptStaff = staffList.filter(
                         (s) => s.department === dept
@@ -774,11 +788,11 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
 
             {/* Central Office Hallway */}
             <div className="my-4 flex items-center justify-center gap-4 rounded-lg border border-dashed border-[#bfa98c] bg-[#e3d7c4]/70 py-1.5 text-[10px] font-extrabold tracking-[0.25em] text-[#6b573f]">
-              <span>◀ ROOM 801 기획부</span>
+              <span>◀ ROOM 801 기획부 · 805 디자인부 · 804 재정부</span>
               <span>·</span>
               <span>MAIN CORRIDOR (중앙 복도)</span>
               <span>·</span>
-              <span>ROOM 802~804 ▶</span>
+              <span>ROOM 802 개발부 · 803 마케팅부 ▶</span>
             </div>
 
             {/* 4 Department Glass-Walled Office Rooms */}
@@ -955,7 +969,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
            VIEW 2: VISUAL PORTRAIT HIERARCHY ORG CHART TREE
            ========================================================= */
         <main className="org-wall-bg flex-1 overflow-x-auto p-6 md:p-10">
-          <div className="mx-auto min-w-[980px] max-w-[1440px]">
+          <div className="mx-auto min-w-[1140px] max-w-[1520px]">
             <div className="flex flex-col items-center">
               <div className="relative flex items-center gap-4 rounded-2xl border-2 border-[#d97706] bg-[#0f352d] px-6 py-4 text-white shadow-xl">
                 <img
@@ -977,10 +991,10 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
             </div>
 
             <div className="relative pt-6">
-              <div className="absolute left-[12.5%] right-[12.5%] top-0 h-0.5 bg-[#78716c]" />
+              <div className="absolute left-[10%] right-[10%] top-0 h-0.5 bg-[#78716c]" />
 
-              <div className="grid grid-cols-4 gap-6">
-                {departments.slice(0, 4).map((dept) => {
+              <div className="grid grid-cols-5 gap-4">
+                {departments.slice(0, 5).map((dept) => {
                   const deptMembers = staffList.filter(
                     (s) => s.department === dept && matchesSearch(s)
                   );
