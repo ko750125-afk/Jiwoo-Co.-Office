@@ -6,10 +6,10 @@ department: 마케팅부
 team: 릴스팀
 nationality: 한국
 role: 인스타그램 릴스 포맷 최적화 · 캡션/해시태그 자동 생성 · 릴스 업로드 자동화
-projectPath: "D:\\000_New Projects"
+projectPath: "D:\\000_New Projects\\real_voca_shorts\\reels"
 status: 대기중
-currentTask: 인스타그램 계정별 릴스 업로드 자동화 워크플로우 및 해시태그 템플릿 점검 대기
-updatedAt: "2026-12-18 09:00"
+currentTask: real_voca_shorts/reels 및 쇼츠 스튜디오 영상의 인스타 릴스 크로스포스팅 대기
+updatedAt: "2026-12-18 12:55"
 order: 9
 ---
 
@@ -22,9 +22,13 @@ order: 9
   3. 브라우저/API 기반 릴스 예약 및 업로드 자동화 스크립트 관리
 
 ## 2. 현재 진행 중인 업무 (In Progress)
-- [ ] 운영 중인 인스타그램 계정 목록 및 릴스 자동 업로드 스크립트 경로 확인 대기
+- [x] 릴스 전용 출력 폴더 및 숏폼 소스 경로 스캔·연결 완료:
+  - **전용 릴스 폴더:** `D:\000_New Projects\real_voca_shorts\reels`
+  - **연동 숏폼 소스:** `motion_pharmacy_shorts\out`, `step03_shorts`, `shorts_generator.ag`
+- [ ] 인스타그램 계정별 해시태그 템플릿 및 예약 업로드 실행 대기
 
 ## 3. 중요 결정 사항 & 핵심 메모 (Key Memory)
+- **[전사 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
 - 인스타 릴스는 하단 캡션 영역과 우측 버튼 영역에 자막이 가려지지 않도록 세이프존 레이아웃을 항상 준수할 것.
 
 ## 4. 다음 출근 시 바로 할 일 (Next Action)

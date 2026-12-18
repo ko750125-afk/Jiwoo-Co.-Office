@@ -31,6 +31,7 @@ import {
   Square,
   Tablet,
   Trash2,
+  Upload,
   Video,
   X,
 } from "lucide-react";
@@ -121,7 +122,7 @@ const ROOM_CONFIG: Record<
   },
   개발부: {
     roomNo: "ROOM 802",
-    subtitle: "Global Language PWA Lab (1~4팀)",
+    subtitle: "일본어 · 중국어 · 영어 · 한국어개발팀",
     headerBg: "bg-[#1e3a5f] text-white",
     rugBg: "bg-[#f5f8fc]/90",
     borderAccent: "border-[#9fb6d4]",
@@ -539,6 +540,41 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
       setStaffList((prev) => prev.filter((s) => s.id !== selectedMember.id));
       setSelectedId(null);
       showToast("퇴사 처리 및 조직도 갱신이 완료되었습니다.");
+    }
+  };
+
+  const handleUploadAvatar = async (
+    kind: "work" | "hobby",
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedMember) return;
+    setIsSaving(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("kind", kind);
+      const res = await fetch(`/api/staff/${selectedMember.id}/avatar`, {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "이미지 업로드에 실패했습니다.");
+        return;
+      }
+      setStaffList((prev) =>
+        prev.map((item) => (item.id === selectedMember.id ? data.staff : item))
+      );
+      setShowcaseMode(kind);
+      showToast(
+        `${selectedMember.name} ${selectedMember.rank}의 ${
+          kind === "work" ? "사무실 업무 스냅" : "일상·취미 스냅"
+        } 이미지가 교체되었습니다!`
+      );
+    } finally {
+      setIsSaving(false);
+      e.target.value = "";
     }
   };
 
@@ -1468,6 +1504,38 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
 
                 {docTab === "profile" && (
                   <form onSubmit={handleSaveProfile} className="space-y-3 text-xs">
+                    {/* Google Flow / Custom Snap Direct Upload Box */}
+                    <div className="rounded-xl border border-[#d6d3d1] bg-[#fafaf9] p-3">
+                      <div className="font-extrabold text-[#0f352d]">
+                        캐릭터 스냅 이미지 교체 (Google Flow 등 외부 이미지 업로드)
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#78716c]">
+                        다운로드하신 이미지를 선택하면 즉시 해당 직원의 책상/일상 스냅으로 영구 적용됩니다.
+                      </p>
+                      <div className="mt-2.5 grid grid-cols-2 gap-2">
+                        <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0f352d] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#146c54]">
+                          <Upload className="h-3.5 w-3.5" />
+                          사무실 스냅 업로드
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            onChange={(e) => handleUploadAvatar("work", e)}
+                            className="hidden"
+                          />
+                        </label>
+                        <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#0f352d] bg-white px-3 py-2 text-xs font-bold text-[#0f352d] transition hover:bg-[#f0fdf4]">
+                          <Upload className="h-3.5 w-3.5" />
+                          일상·취미 스냅 업로드
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            onChange={(e) => handleUploadAvatar("hobby", e)}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="mb-1 block font-bold text-[#44403c]">

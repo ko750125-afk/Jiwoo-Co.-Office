@@ -7,9 +7,9 @@ team: 기획총괄팀
 nationality: 한국
 role: 전사 업무 배정 · 담당자 라우팅 · 전체 부서 진행 현황 총괄 정리
 projectPath: "D:\\000_New Projects\\Jiwoo & Co"
-status: 대기중
-currentTask: 전사 4대 부서 11명 직원 인수인계 노트 모니터링 및 업무 배정 대기
-updatedAt: "2026-12-18 09:00"
+status: 근무중
+currentTask: D:\000_New Projects 전사 프로젝트 스캔 및 12명 담당자별 폴더 자동 매핑 완료
+updatedAt: "2026-12-18 12:55"
 order: 1
 ---
 
@@ -22,10 +22,11 @@ order: 1
   3. 신규 부서 신설이나 직원 충원 시 `ORG_CHART.md` 및 직원 파일 관리
 
 ## 2. 현재 진행 중인 업무 (In Progress)
-- [x] Jiwoo & Co. 4대 부서(기획부·개발부·마케팅부·재정부) 조직도 초기 세팅 완료
-- [ ] 각 팀별 실제 연결 프로젝트 폴더(`projectPath`) 매핑 현황 점검
+- [x] Jiwoo & Co. 5대 부서(기획부·개발부·디자인부·마케팅부·재정부) 12인 조직도 및 언어별 개발팀(`일본어/중국어/영어/한국어개발팀`) 명칭 정비 완료
+- [x] `D:\000_New Projects` 전수 스캔 완료 및 전 직원 `projectPath` 실제 프로젝트 폴더 매핑 완료 (일본어 `nobinobi-auth-release` 외 5종, 영어 `english_helper`·`nobinobi_en`, 한국어 `ChinchaHangul`, 출시 `nobinobi_en` TWA, 유튜브 스튜디오 5종, 릴스 `real_voca_shorts\reels`, 디자인 `koai-design-director` 연결, 중국어는 신규 생성 대기 확인)
 
 ## 3. 중요 결정 사항 & 핵심 메모 (Key Memory)
+- **[전사 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
 - 외국어 개발 3팀(오하요·니하오·헬로우 팀장)만 외국인 팀장이며, 한국어 개발4팀(한세종 팀장)을 포함한 나머지 전 직원은 한국인으로 구성됨.
 - 대화창이 길어지면 각 담당자가 퇴근 명령 시 본인의 `.md` 파일에 반드시 최신 메모를 남기도록 전사 규칙 확립.
 
