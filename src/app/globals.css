@@ -1,18 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #fafafa;
-  --surface: #ffffff;
-  --surface-subtle: #f5f5f5;
-  --border: #e5e5e5;
-  --border-strong: #d4d4d4;
-  --text-primary: #171717;
-  --text-secondary: #525252;
-  --text-muted: #737373;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --accent-border: #bfdbfe;
+  --office-floor: #ebe3d5;
+  --office-wood-line: rgba(160, 128, 92, 0.14);
+  --brand-forest: #0f3d33;
+  --brand-emerald: #146c54;
 }
 
 * {
@@ -23,15 +15,52 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--canvas);
-  color: var(--text-primary);
+  background-color: var(--office-floor);
+  color: #1c1917;
   font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
+/* Warm Architectural Office Wood Floor Pattern */
+.office-floor-bg {
+  background-color: #ede5d8;
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(255, 251, 235, 0.85) 0%, transparent 52%),
+    radial-gradient(circle at 82% 0%, rgba(254, 249, 195, 0.45) 0%, transparent 45%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 79px,
+      rgba(146, 114, 78, 0.1) 79px,
+      rgba(146, 114, 78, 0.1) 80px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 23px,
+      rgba(146, 114, 78, 0.07) 23px,
+      rgba(146, 114, 78, 0.07) 24px
+    );
+}
+
+/* Org Chart Architectural Cork/Linen Wall Board */
+.org-wall-bg {
+  background-color: #f4f1ea;
+  background-image:
+    radial-gradient(rgba(120, 113, 108, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.speech-float {
+  animation: floatSlow 3.4s ease-in-out infinite;
 }

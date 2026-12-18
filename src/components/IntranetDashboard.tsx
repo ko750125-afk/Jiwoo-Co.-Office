@@ -3,26 +3,33 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Building2,
+  Calculator,
   Check,
   CheckSquare,
   ClipboardCopy,
+  Coffee,
   Edit3,
   FileText,
   FolderOpen,
+  GitFork,
   HelpCircle,
-  LayoutGrid,
-  List,
+  Keyboard,
+  Laptop,
   LogIn,
   LogOut,
+  Megaphone,
+  Monitor,
+  PhoneCall,
   Plus,
   RefreshCw,
   Save,
   Search,
   Send,
+  Smartphone,
   Square,
+  Tablet,
   Trash2,
-  UserCheck,
-  Users,
+  Video,
   X,
 } from "lucide-react";
 import type { StaffMember, StaffStatus } from "@/lib/hq-store";
@@ -34,53 +41,164 @@ interface Props {
 
 const DEFAULT_DEPTS = ["기획부", "개발부", "마케팅부", "재정부"];
 
-const NATIONALITY_CODE: Record<string, string> = {
-  한국: "KR",
-  일본: "JP",
-  중국: "CN",
-  미국: "US",
+const NATIONALITY_BADGE: Record<string, { code: string; label: string }> = {
+  한국: { code: "KR", label: "한국" },
+  일본: { code: "JP", label: "일본" },
+  중국: { code: "CN", label: "중국" },
+  미국: { code: "US", label: "미국" },
 };
 
-function StatusBadge({ status }: { status: StaffStatus }) {
-  if (status === "근무중") {
+const SHORT_SPEECH_FALLBACK: Record<string, string> = {
+  jeongrihae: "전사 업무 교통정리 대기!",
+  guchulsi: "구글 스토어 프리패스 대기!",
+  ohayo: "오하요! 일본어 PWA 대기중",
+  nihao: "니하오! 중국어 PWA 대기중",
+  hello: "Hello! 영어 PWA 대기중",
+  hansejong: "일본향 한국어 앱 대기중!",
+  honggwanggo: "구글 애즈 효율 분석 대기!",
+  yugudok: "유튜브 자동 업로드 스탠바이",
+  insuta: "인스타 릴스 업로드 대기중",
+  burogu: "SEO 블로그 자동 발행 대기",
+  donsera: "1원 오차 없는 칼정산 대기!",
+};
+
+const ROOM_CONFIG: Record<
+  string,
+  {
+    roomNo: string;
+    subtitle: string;
+    headerBg: string;
+    rugBg: string;
+    borderAccent: string;
+    gridCols: string;
+    colSpan: string;
+  }
+> = {
+  기획부: {
+    roomNo: "ROOM 801",
+    subtitle: "Planning & Store Release",
+    headerBg: "bg-[#134e3f] text-white",
+    rugBg: "bg-[#f6f9f7]/90",
+    borderAccent: "border-[#99bfb3]",
+    gridCols: "grid-cols-1 sm:grid-cols-2",
+    colSpan: "xl:col-span-5",
+  },
+  개발부: {
+    roomNo: "ROOM 802",
+    subtitle: "Global Language PWA Lab (1~4팀)",
+    headerBg: "bg-[#1e3a5f] text-white",
+    rugBg: "bg-[#f5f8fc]/90",
+    borderAccent: "border-[#9fb6d4]",
+    gridCols: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+    colSpan: "xl:col-span-7",
+  },
+  마케팅부: {
+    roomNo: "ROOM 803",
+    subtitle: "Ads & Content Automation Studio",
+    headerBg: "bg-[#7c2d12] text-white",
+    rugBg: "bg-[#fdf8f5]/90",
+    borderAccent: "border-[#d8b09c]",
+    gridCols: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+    colSpan: "xl:col-span-8",
+  },
+  재정부: {
+    roomNo: "ROOM 804",
+    subtitle: "Finance & Settlement Vault",
+    headerBg: "bg-[#713f12] text-white",
+    rugBg: "bg-[#fcfaf2]/90",
+    borderAccent: "border-[#d4c08d]",
+    gridCols: "grid-cols-1",
+    colSpan: "xl:col-span-4",
+  },
+};
+
+function getDeskPropIcon(id: string, dept: string) {
+  switch (id) {
+    case "jeongrihae":
+      return <Tablet className="h-3.5 w-3.5 text-[#cbd5e1]" />;
+    case "guchulsi":
+    case "insuta":
+      return <Smartphone className="h-3.5 w-3.5 text-[#86efac]" />;
+    case "honggwanggo":
+      return <Megaphone className="h-3.5 w-3.5 text-[#fdba74]" />;
+    case "yugudok":
+      return <Video className="h-3.5 w-3.5 text-[#fca5a5]" />;
+    case "burogu":
+      return <Keyboard className="h-3.5 w-3.5 text-[#fde68a]" />;
+    case "donsera":
+      return <Calculator className="h-3.5 w-3.5 text-[#fde047]" />;
+    default:
+      return dept === "개발부" ? (
+        <Monitor className="h-3.5 w-3.5 text-[#93c5fd]" />
+      ) : (
+        <Laptop className="h-3.5 w-3.5 text-[#cbd5e1]" />
+      );
+  }
+}
+
+function getBubbleText(member: StaffMember): string {
+  if (member.status === "근무중") {
+    const clean = member.currentTask.trim();
+    if (clean && clean.length <= 22) return clean;
+    if (clean) return `${clean.slice(0, 20)}…`;
+    return "현재 집중 근무 중!";
+  }
+  const fallback = SHORT_SPEECH_FALLBACK[member.id];
+  if (
+    fallback &&
+    (member.currentTask.includes("대기") || member.currentTask.length > 24)
+  ) {
+    return fallback;
+  }
+  return member.currentTask.length > 22
+    ? `${member.currentTask.slice(0, 20)}…`
+    : member.currentTask;
+}
+
+function AvatarImage({
+  src,
+  name,
+  className = "",
+}: {
+  src: string;
+  name: string;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#86efac] bg-[#f0fdf4] px-2 py-0.5 text-[11px] font-medium text-[#16a34a]">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />
-        근무중
-      </span>
+      <div
+        className={`flex items-center justify-center bg-gradient-to-br from-[#1e3a5f] to-[#0f3d33] font-bold text-white ${className}`}
+      >
+        <span className="text-xl">{name.slice(0, 1)}</span>
+      </div>
     );
   }
-  if (status === "점검필요") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#fde68a] bg-[#fffbeb] px-2 py-0.5 text-[11px] font-medium text-[#d97706]">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
-        점검필요
-      </span>
-    );
-  }
+
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] bg-[#f5f5f5] px-2 py-0.5 text-[11px] font-medium text-[#525252]">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#737373]" />
-      대기중
-    </span>
+    <img
+      src={src}
+      alt={`${name} 프로필`}
+      onError={() => setFailed(true)}
+      className={`object-cover object-top ${className}`}
+    />
   );
 }
 
 export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
   const [staffList, setStaffList] = useState<StaffMember[]>(initialStaff);
-  const [selectedDept, setSelectedDept] = useState<string>("전체");
+  const [viewMode, setViewMode] = useState<"office" | "org">("office");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [viewMode, setViewMode] = useState<"org" | "table">("org");
-  const [selectedId, setSelectedId] = useState<string>(
-    initialStaff[0]?.id || ""
-  );
+  const [clockText, setClockText] = useState<string>("09:30");
 
-  // Right inspector states
-  const [docTab, setDocTab] = useState<"preview" | "edit">("preview");
-  const [draftContent, setDraftContent] = useState<string>(
-    initialStaff[0]?.content || ""
+  // Slide-over drawer only opens when an employee is clicked!
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [docTab, setDocTab] = useState<"preview" | "edit" | "profile">(
+    "preview"
   );
-  const [isEditingProfile, setIsEditingProfile] = useState<boolean>(false);
+  const [draftContent, setDraftContent] = useState<string>("");
+  const [customOrderText, setCustomOrderText] = useState<string>("");
   const [profileForm, setProfileForm] = useState({
     name: "",
     rank: "",
@@ -92,9 +210,8 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
     status: "대기중" as StaffStatus,
     currentTask: "",
   });
-  const [customOrderText, setCustomOrderText] = useState<string>("");
 
-  // Modals & UI feedback
+  // Modals & notifications
   const [isHireModalOpen, setIsHireModalOpen] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -112,6 +229,23 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
     projectPath: "D:\\000_New Projects",
   });
 
+  // Live office wall clock
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      setClockText(
+        now.toLocaleTimeString("ko-KR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        })
+      );
+    };
+    updateClock();
+    const t = setInterval(updateClock, 15000);
+    return () => clearInterval(t);
+  }, []);
+
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
   }, []);
@@ -123,11 +257,11 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
   }, [toastMessage]);
 
   const selectedMember = useMemo(
-    () => staffList.find((s) => s.id === selectedId) || staffList[0] || null,
+    () =>
+      selectedId ? staffList.find((s) => s.id === selectedId) || null : null,
     [staffList, selectedId]
   );
 
-  // Sync right pane drafts when selected employee changes
   useEffect(() => {
     if (!selectedMember) return;
     setDraftContent(selectedMember.content);
@@ -142,8 +276,21 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
       status: selectedMember.status,
       currentTask: selectedMember.currentTask,
     });
-    setIsEditingProfile(false);
+    setDocTab("preview");
   }, [selectedMember?.id]);
+
+  // ESC closes drawer or modals
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (isHireModalOpen) setIsHireModalOpen(false);
+        else if (isGuideOpen) setIsGuideOpen(false);
+        else if (selectedId) setSelectedId(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isHireModalOpen, isGuideOpen, selectedId]);
 
   const fetchLatestStaff = useCallback(
     async (silent = false) => {
@@ -155,28 +302,25 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
         const latest: StaffMember[] = data.staff || [];
         setStaffList(latest);
 
-        if (docTab !== "edit" && !isEditingProfile) {
+        if (selectedId && docTab === "preview") {
           const current = latest.find((s) => s.id === selectedId);
-          if (current) {
-            setDraftContent(current.content);
-          }
+          if (current) setDraftContent(current.content);
         }
       } finally {
         if (!silent) setIsRefreshing(false);
       }
     },
-    [docTab, isEditingProfile, selectedId]
+    [docTab, selectedId]
   );
 
-  // Poll every 12s when not actively editing so agent updates in chat appear automatically
   useEffect(() => {
     const interval = setInterval(() => {
-      if (docTab !== "edit" && !isEditingProfile && !isHireModalOpen) {
+      if (docTab !== "edit" && docTab !== "profile" && !isHireModalOpen) {
         fetchLatestStaff(true);
       }
     }, 12000);
     return () => clearInterval(interval);
-  }, [docTab, isEditingProfile, isHireModalOpen, fetchLatestStaff]);
+  }, [docTab, isHireModalOpen, fetchLatestStaff]);
 
   const departments = useMemo(() => {
     const extra = staffList
@@ -185,22 +329,20 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
     return [...DEFAULT_DEPTS, ...Array.from(new Set(extra))];
   }, [staffList]);
 
-  const filteredStaff = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return staffList.filter((s) => {
-      const matchDept = selectedDept === "전체" || s.department === selectedDept;
-      if (!matchDept) return false;
+  const matchesSearch = useCallback(
+    (s: StaffMember) => {
+      const q = searchQuery.trim().toLowerCase();
       if (!q) return true;
       return (
         s.name.toLowerCase().includes(q) ||
         s.team.toLowerCase().includes(q) ||
         s.department.toLowerCase().includes(q) ||
         s.role.toLowerCase().includes(q) ||
-        s.currentTask.toLowerCase().includes(q) ||
         s.rank.toLowerCase().includes(q)
       );
-    });
-  }, [staffList, selectedDept, searchQuery]);
+    },
+    [searchQuery]
+  );
 
   const activeCount = useMemo(
     () => staffList.filter((s) => s.status === "근무중").length,
@@ -210,7 +352,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
   const copyText = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      showToast(`${label} 복사 완료: "${text}"`);
+      showToast(`${label} 복사됨 → 새 대화창에 붙여넣으세요!`);
     } catch {
       showToast("클립보드 복사에 실패했습니다.");
     }
@@ -225,25 +367,24 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: draftContent }),
       });
-      if (!res.ok) throw new Error("저장 오류");
+      if (!res.ok) throw new Error("저장 실패");
       const data = await res.json();
       setStaffList((prev) =>
         prev.map((item) => (item.id === selectedMember.id ? data.staff : item))
       );
       setDocTab("preview");
-      showToast(`${selectedMember.name} ${selectedMember.rank}의 인수인계서(.md)가 저장되었습니다.`);
+      showToast(`${selectedMember.name} ${selectedMember.rank} 인수인계서(.md) 저장 완료!`);
     } catch {
-      showToast("인수인계서 저장 중 오류가 발생했습니다.");
+      showToast("저장 중 오류가 발생했습니다.");
     } finally {
       setIsSaving(false);
     }
   }, [selectedMember, draftContent, showToast]);
 
-  // Ctrl+S shortcut in markdown editor
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-        if (docTab === "edit") {
+        if (selectedId && docTab === "edit") {
           e.preventDefault();
           handleSaveContent();
         }
@@ -251,7 +392,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [docTab, handleSaveContent]);
+  }, [selectedId, docTab, handleSaveContent]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -268,8 +409,8 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
       setStaffList((prev) =>
         prev.map((item) => (item.id === selectedMember.id ? data.staff : item))
       );
-      setIsEditingProfile(false);
-      showToast(`${data.staff.name} ${data.staff.rank} 인사정보가 파일에 반영되었습니다.`);
+      setDocTab("preview");
+      showToast(`${data.staff.name} ${data.staff.rank} 인사기록이 업데이트되었습니다.`);
     } catch {
       showToast("인사정보 저장에 실패했습니다.");
     } finally {
@@ -304,7 +445,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
       setStaffList((prev) =>
         prev.map((item) => (item.id === selectedMember.id ? data.staff : item))
       );
-      showToast("체크리스트 상태가 .md 원본에 즉시 반영되었습니다.");
+      showToast("체크리스트가 .md 파일에 반영되었습니다.");
     }
   };
 
@@ -319,12 +460,12 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
       });
       const data = await res.json();
       if (!res.ok) {
-        showToast(data.error || "채용 등록 실패");
+        showToast(data.error || "신규 채용 실패");
         return;
       }
       await fetchLatestStaff(true);
-      setSelectedId(data.staff.id);
       setIsHireModalOpen(false);
+      setSelectedId(data.staff.id);
       setHireForm({
         id: "",
         name: "",
@@ -335,7 +476,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
         role: "",
         projectPath: "D:\\000_New Projects",
       });
-      showToast(`${data.staff.department} ${data.staff.name} ${data.staff.rank} 신규 채용 및 .md 파일 생성 완료!`);
+      showToast(`${data.staff.name} ${data.staff.rank} 입사 및 책상 배정 완료!`);
     } finally {
       setIsSaving(false);
     }
@@ -344,7 +485,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
   const handleDeleteStaff = async () => {
     if (!selectedMember) return;
     const ok = window.confirm(
-      `정말 [${selectedMember.department} ${selectedMember.team}] ${selectedMember.name} ${selectedMember.rank}의 인사기록(.md)을 삭제하시겠습니까?`
+      `정말 ${selectedMember.name} ${selectedMember.rank}의 좌석과 인수인계 파일(.md)을 삭제하시겠습니까?`
     );
     if (!ok) return;
 
@@ -352,683 +493,671 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
       method: "DELETE",
     });
     if (res.ok) {
-      const nextList = staffList.filter((s) => s.id !== selectedMember.id);
-      setStaffList(nextList);
-      setSelectedId(nextList[0]?.id || "");
-      showToast("직원 기록이 삭제되고 조직도가 갱신되었습니다.");
+      setStaffList((prev) => prev.filter((s) => s.id !== selectedMember.id));
+      setSelectedId(null);
+      showToast("퇴사 처리 및 조직도 갱신이 완료되었습니다.");
     }
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#fafafa] text-[#171717]">
-      {/* Toast Notification */}
+    <div className="flex min-h-screen flex-col">
+      {/* Floating Toast */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 flex max-w-md items-center gap-2.5 rounded-md border border-[#171717] bg-[#171717] px-4 py-3 text-xs font-medium text-white shadow-lg">
+        <div className="fixed bottom-6 right-6 z-50 flex max-w-md items-center gap-2.5 rounded-xl border border-[#146c54] bg-[#0f352d] px-4 py-3 text-xs font-semibold text-white shadow-2xl">
           <Check className="h-4 w-4 shrink-0 text-[#4ade80]" />
-          <span className="leading-relaxed">{toastMessage}</span>
+          <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Top Corporate Header Bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#e5e5e5] bg-white px-5">
+      {/* Top HQ Lobby Signboard Header */}
+      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-[#0a2620] bg-[#0f352d] px-5 py-2.5 text-white shadow-md">
+        {/* Brand Identity */}
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#171717] text-white">
-            <Building2 className="h-4 w-4" />
-          </div>
+          <img
+            src="/jiwoo-logo.png"
+            alt="Jiwoo & Co. Logo"
+            className="h-9 w-9 rounded-lg border border-white/20 object-cover shadow-sm"
+          />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-[#171717]">
+              <span className="text-base font-extrabold tracking-tight text-white">
                 Jiwoo &amp; Co.
               </span>
-              <span className="rounded border border-[#e5e5e5] bg-[#f5f5f5] px-1.5 py-0.5 text-[10px] font-semibold text-[#525252]">
-                사내 인트라넷 · HQ
+              <span className="rounded bg-[#d97706]/25 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#fcd34d] ring-1 ring-[#fcd34d]/40">
+                8F HEADQUARTERS
               </span>
             </div>
-            <p className="text-[11px] text-[#737373]">
-              본부 경로: <code className="font-mono">{hqPath}\hq-data</code>
+            <p className="text-[11px] text-[#a7f3d0]/80">
+              직원의 책상이나 사원증을 클릭하면 인수인계 서류철이 열립니다
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <div className="hidden items-center gap-4 border-r border-[#e5e5e5] pr-4 text-xs text-[#525252] md:flex">
-            <span>
-              전체 인원 <strong className="font-semibold text-[#171717]">{staffList.length}명</strong>
-            </span>
-            <span>
-              현재 근무중{" "}
-              <strong className="font-semibold text-[#16a34a]">{activeCount}명</strong>
+        {/* Center Visual Mode Switcher */}
+        <div className="flex items-center rounded-lg bg-[#09221d] p-1 ring-1 ring-white/15">
+          <button
+            type="button"
+            onClick={() => setViewMode("office")}
+            className={`flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-bold transition ${
+              viewMode === "office"
+                ? "bg-[#146c54] text-white shadow"
+                : "text-[#a7f3d0]/75 hover:text-white"
+            }`}
+          >
+            <Building2 className="h-3.5 w-3.5" />
+            사무실 플로어
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("org")}
+            className={`flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-bold transition ${
+              viewMode === "org"
+                ? "bg-[#146c54] text-white shadow"
+                : "text-[#a7f3d0]/75 hover:text-white"
+            }`}
+          >
+            <GitFork className="h-3.5 w-3.5" />
+            비주얼 조직도
+          </button>
+        </div>
+
+        {/* Right Office Controls */}
+        <div className="flex items-center gap-2">
+          <div className="relative hidden sm:block">
+            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#a7f3d0]/60" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="직원·업무 찾기..."
+              className="w-40 rounded-lg border border-white/15 bg-[#09221d] py-1.5 pl-8 pr-2.5 text-xs text-white placeholder-[#a7f3d0]/50 focus:border-[#34d399] focus:outline-none"
+            />
+          </div>
+
+          <div className="hidden items-center gap-1.5 rounded-lg bg-[#09221d] px-3 py-1.5 text-xs ring-1 ring-white/10 lg:flex">
+            <span className="h-2 w-2 rounded-full bg-[#4ade80]" />
+            <span className="text-[#d1fae5]">
+              근무 <strong>{activeCount}</strong> / {staffList.length}명
             </span>
           </div>
 
           <button
             type="button"
             onClick={() => fetchLatestStaff(false)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#e5e5e5] bg-white px-2.5 py-1.5 text-xs font-medium text-[#404040] transition hover:bg-[#f5f5f5]"
-            title="대화창에서 업데이트된 최신 .md 파일을 다시 불러옵니다"
+            className="rounded-lg border border-white/15 bg-white/10 p-2 text-white transition hover:bg-white/20"
+            title="최신 .md 인수인계 상태 동기화"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
-            동기화
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+            />
           </button>
 
           <button
             type="button"
             onClick={() => setIsGuideOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#e5e5e5] bg-white px-2.5 py-1.5 text-xs font-medium text-[#404040] transition hover:bg-[#f5f5f5]"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
           >
-            <HelpCircle className="h-3.5 w-3.5 text-[#2563eb]" />
-            출퇴근 사용법
+            <HelpCircle className="h-3.5 w-3.5 text-[#fcd34d]" />
+            <span className="hidden md:inline">사용법</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsHireModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#2563eb] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#eab308] px-3 py-1.5 text-xs font-extrabold text-[#1c1917] shadow transition hover:bg-[#facc15]"
           >
             <Plus className="h-3.5 w-3.5" />
-            신규 직원 채용
+            신규 채용
           </button>
         </div>
       </header>
 
-      {/* Main 3-Column Enterprise Workspace */}
-      <div className="flex flex-1 flex-col lg:flex-row">
-        {/* Left Sidebar: Search & Department Filter */}
-        <aside className="w-full shrink-0 border-b border-[#e5e5e5] bg-white p-4 lg:w-60 lg:border-b-0 lg:border-r">
-          <div className="relative mb-4">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#737373]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="이름, 팀, 업무 검색 (예: 정산)"
-              className="w-full rounded-md border border-[#d4d4d4] bg-[#fafafa] py-1.5 pl-8 pr-3 text-xs text-[#171717] placeholder-[#737373] focus:border-[#2563eb] focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#737373]">
-            부서 편제
-          </div>
-
-          <nav className="space-y-1">
-            <button
-              type="button"
-              onClick={() => setSelectedDept("전체")}
-              className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs font-medium transition ${
-                selectedDept === "전체"
-                  ? "bg-[#eff6ff] font-semibold text-[#2563eb]"
-                  : "text-[#404040] hover:bg-[#f5f5f5]"
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <Users className="h-3.5 w-3.5" />
-                전체 부서 보기
-              </span>
-              <span className="rounded bg-white px-1.5 py-0.5 text-[11px] text-[#525252] ring-1 ring-[#e5e5e5]">
-                {staffList.length}
-              </span>
-            </button>
-
-            {departments.map((dept) => {
-              const count = staffList.filter((s) => s.department === dept).length;
-              if (count === 0) return null;
-              const isSelected = selectedDept === dept;
-              return (
-                <button
-                  key={dept}
-                  type="button"
-                  onClick={() => setSelectedDept(dept)}
-                  className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs font-medium transition ${
-                    isSelected
-                      ? "bg-[#eff6ff] font-semibold text-[#2563eb]"
-                      : "text-[#404040] hover:bg-[#f5f5f5]"
-                  }`}
-                >
-                  <span>{dept}</span>
-                  <span className="rounded bg-white px-1.5 py-0.5 text-[11px] text-[#525252] ring-1 ring-[#e5e5e5]">
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Quick Chief of Staff Callout */}
-          <div className="mt-6 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#171717]">
-                누구한테 시킬지 애매할 때
-              </span>
-              <UserCheck className="h-3.5 w-3.5 text-[#2563eb]" />
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[#525252]">
-              기획부 <strong>정리해 부장</strong>을 호출하면 전 직원 인수인계서를 확인해 담당자를 안내합니다.
-            </p>
-            <button
-              type="button"
-              onClick={() =>
-                copyText(
-                  "정리해 부장 출근해. 전 부서 인수인계 현황 브리핑해줘.",
-                  "정리해 부장 호출문"
-                )
-              }
-              className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded border border-[#d4d4d4] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#171717] transition hover:bg-[#f5f5f5]"
-            >
-              <ClipboardCopy className="h-3 w-3 text-[#2563eb]" />
-              정리해 부장 브리핑 복사
-            </button>
-          </div>
-        </aside>
-
-        {/* Center Main View: Org Chart / Directory Table */}
-        <main className="flex-1 overflow-y-auto p-5">
-          {/* Sub-toolbar */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5] pb-3.5">
-            <div>
-              <h1 className="text-base font-bold text-[#171717]">
-                {selectedDept === "전체"
-                  ? "Jiwoo & Co. 전사 조직도"
-                  : `${selectedDept} 소속 팀 현황`}
-              </h1>
-              <p className="mt-0.5 text-xs text-[#525252]">
-                직원을 클릭하면 우측에서 실시간 인수인계 노트(<code className="font-mono">.md</code>)를 확인하고 편집할 수 있습니다.
-              </p>
+      {/* =========================================================
+          VIEW 1: ARCHITECTURAL OFFICE FLOORPLAN VIEW
+         ========================================================= */}
+      {viewMode === "office" ? (
+        <main className="office-floor-bg flex-1 p-4 md:p-6">
+          <div className="mx-auto max-w-[1520px] rounded-2xl border-4 border-[#c9b99f] bg-[#efe7da]/60 p-4 shadow-xl backdrop-blur-[1px] md:p-6">
+            {/* Panoramic Window Strip along North Wall */}
+            <div className="mb-5 flex items-center justify-between rounded-lg border border-[#bae6fd] bg-gradient-to-r from-[#e0f2fe] via-[#fef9c3]/70 to-[#e0f2fe] px-4 py-1.5 text-[11px] font-bold tracking-wider text-[#0369a1] shadow-inner">
+              <span>PANORAMIC CITY WINDOW · 채광창</span>
+              <span>JIWOO &amp; CO. 8F OFFICE FLOOR</span>
+              <span>SEOUL HQ · {clockText}</span>
             </div>
 
-            <div className="inline-flex rounded-md border border-[#e5e5e5] bg-white p-0.5">
-              <button
-                type="button"
-                onClick={() => setViewMode("org")}
-                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition ${
-                  viewMode === "org"
-                    ? "bg-[#171717] text-white"
-                    : "text-[#525252] hover:text-[#171717]"
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-                조직도 뷰
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("table")}
-                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition ${
-                  viewMode === "table"
-                    ? "bg-[#171717] text-white"
-                    : "text-[#525252] hover:text-[#171717]"
-                }`}
-              >
-                <List className="h-3.5 w-3.5" />
-                명부 테이블
-              </button>
-            </div>
-          </div>
+            {/* Top Executive Row: CEO Suite + Office Cafe Lounge */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              {/* CEO Executive Glass Suite */}
+              <section className="relative overflow-hidden rounded-xl border-2 border-[#bfa37a] bg-gradient-to-br from-[#faf6ef] to-[#f0e6d6] p-4 shadow-md lg:col-span-8">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#decbb1] pb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-[#3d2817] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#fcd34d]">
+                      CEO SUITE · 대표이사실
+                    </span>
+                    <span className="text-xs font-semibold text-[#57412d]">
+                      전사 총괄 지휘석
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText(
+                        "정리해 부장 출근해. 전 부서 인수인계 현황 한눈에 브리핑해줘.",
+                        "기획부장 호출 인터폰"
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f352d] px-3 py-1.5 text-xs font-bold text-[#fcd34d] shadow transition hover:bg-[#145346]"
+                  >
+                    <PhoneCall className="h-3.5 w-3.5" />
+                    비서·기획부장 브리핑 호출
+                  </button>
+                </div>
 
-          {viewMode === "org" ? (
-            <div className="space-y-5">
-              {/* CEO Top Node when showing whole org */}
-              {selectedDept === "전체" && !searchQuery && (
-                <div className="flex flex-col items-center">
-                  <div className="rounded-md border border-[#171717] bg-[#171717] px-6 py-2.5 text-center text-white">
-                    <div className="text-[10px] font-medium uppercase tracking-widest text-[#a3a3a3]">
-                      Chief Executive Officer
+                <div className="flex flex-col items-center gap-4 sm:flex-row">
+                  {/* CEO Character & Executive Desk */}
+                  <div className="flex flex-col items-center">
+                    <div className="relative">
+                      <img
+                        src="/avatars/ceo.jpg"
+                        alt="대표님 아바타"
+                        className="h-24 w-24 rounded-2xl border-2 border-[#d97706] object-cover shadow-md"
+                      />
+                      <span className="absolute -bottom-1 -right-1 rounded-full bg-[#16a34a] px-2 py-0.5 text-[10px] font-extrabold text-white ring-2 ring-white">
+                        CEO
+                      </span>
                     </div>
-                    <div className="mt-0.5 text-sm font-bold">
-                      대표님 (Jiwoo &amp; Co.)
+                    <div className="mt-2 w-40 rounded-lg border-b-4 border-[#291a0e] bg-[#4a321f] px-3 py-1.5 text-center text-white shadow">
+                      <div className="text-xs font-extrabold text-[#fde68a]">
+                        대표님
+                      </div>
+                      <div className="text-[10px] text-[#d6c5b3]">
+                        Founder &amp; CEO
+                      </div>
                     </div>
                   </div>
-                  <div className="h-5 w-px bg-[#d4d4d4]" />
-                  <div className="h-px w-3/4 bg-[#d4d4d4]" />
+
+                  {/* Quick Executive Dashboard Board inside CEO room */}
+                  <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-4">
+                    {departments.map((dept) => {
+                      const deptStaff = staffList.filter(
+                        (s) => s.department === dept
+                      );
+                      const working = deptStaff.filter(
+                        (s) => s.status === "근무중"
+                      ).length;
+                      return (
+                        <div
+                          key={dept}
+                          className="rounded-lg border border-[#dfd1bc] bg-white/85 p-2.5 text-center shadow-xs"
+                        >
+                          <div className="text-xs font-extrabold text-[#292524]">
+                            {dept}
+                          </div>
+                          <div className="mt-1 text-lg font-black text-[#0f352d]">
+                            {deptStaff.length}
+                            <span className="ml-0.5 text-xs font-semibold text-[#78716c]">
+                              팀
+                            </span>
+                          </div>
+                          <div className="mt-0.5 text-[10px] font-medium text-[#57534e]">
+                            {working > 0 ? `근무중 ${working}명` : "전원 대기중"}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              )}
+              </section>
 
-              {/* 4 Department Pillars */}
-              <div
-                className={`grid gap-4 ${
-                  selectedDept === "전체"
-                    ? "grid-cols-1 md:grid-cols-2 2xl:grid-cols-4"
-                    : "grid-cols-1 md:grid-cols-2"
-                }`}
-              >
-                {departments.map((dept) => {
-                  const deptMembers = filteredStaff.filter(
-                    (s) => s.department === dept
-                  );
-                  if (deptMembers.length === 0) return null;
+              {/* Pantry & Coffee Lounge */}
+              <section className="flex flex-col justify-between rounded-xl border-2 border-[#c7b9a5] bg-[#f8f4ec]/90 p-4 shadow-md lg:col-span-4">
+                <div className="flex items-center justify-between border-b border-[#e5dac9] pb-2">
+                  <span className="inline-flex items-center gap-1.5 rounded bg-[#78350f] px-2 py-0.5 text-[10px] font-extrabold text-[#fef3c7]">
+                    <Coffee className="h-3 w-3" />
+                    CAFE &amp; LOUNGE · 사내 카페
+                  </span>
+                  <span className="font-mono text-sm font-black text-[#44403c]">
+                    {clockText}
+                  </span>
+                </div>
 
-                  return (
-                    <section
-                      key={dept}
-                      className="flex flex-col rounded-md border border-[#e5e5e5] bg-white"
+                <div className="my-3 flex items-center gap-3 rounded-lg border border-[#e7dfd3] bg-white p-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fef3c7] text-[#b45309]">
+                    <Coffee className="h-6 w-6" />
+                  </div>
+                  <div className="text-xs leading-snug text-[#44403c]">
+                    <div className="font-bold text-[#1c1917]">
+                      에스프레소 바 정상 운영 중
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-[#78716c]">
+                      대기 중인 직원들은 커피를 마시며 출근 호출을 기다리고 있습니다.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-[#78716c]">
+                  <span>본부 DB: 실시간 마크다운(.md) 연동</span>
+                  <button
+                    type="button"
+                    onClick={() => copyText(hqPath, "본부 폴더 경로")}
+                    className="font-bold text-[#0f352d] hover:underline"
+                  >
+                    본부 경로 복사
+                  </button>
+                </div>
+              </section>
+            </div>
+
+            {/* Central Office Hallway Carpet Strip */}
+            <div className="my-4 flex items-center justify-center gap-4 rounded-lg border border-dashed border-[#bfa98c] bg-[#e3d7c4]/70 py-1.5 text-[10px] font-extrabold tracking-[0.25em] text-[#6b573f]">
+              <span>◀ ROOM 801 기획부</span>
+              <span>·</span>
+              <span>MAIN CORRIDOR (중앙 복도)</span>
+              <span>·</span>
+              <span>ROOM 802~804 ▶</span>
+            </div>
+
+            {/* 4 Department Glass-Walled Office Rooms */}
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+              {departments.map((dept) => {
+                const members = staffList.filter(
+                  (s) => s.department === dept && matchesSearch(s)
+                );
+                if (members.length === 0) return null;
+
+                const cfg = ROOM_CONFIG[dept] || {
+                  roomNo: "ROOM 805",
+                  subtitle: `${dept} Office`,
+                  headerBg: "bg-[#334155] text-white",
+                  rugBg: "bg-white/90",
+                  borderAccent: "border-[#cbd5e1]",
+                  gridCols: "grid-cols-1 sm:grid-cols-2",
+                  colSpan: "xl:col-span-6",
+                };
+
+                return (
+                  <section
+                    key={dept}
+                    className={`flex flex-col overflow-hidden rounded-2xl border-2 ${cfg.borderAccent} ${cfg.rugBg} ${cfg.colSpan} shadow-lg`}
+                  >
+                    {/* Glass Room Door Header Sign */}
+                    <div
+                      className={`flex items-center justify-between px-4 py-2.5 ${cfg.headerBg}`}
                     >
-                      {/* Department Column Header */}
-                      <div className="flex items-center justify-between border-b border-[#e5e5e5] bg-[#f5f5f5] px-3.5 py-2.5">
-                        <span className="text-xs font-bold text-[#171717]">
-                          {dept}
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                          {cfg.roomNo}
                         </span>
-                        <span className="text-[11px] font-medium text-[#525252]">
-                          {deptMembers.length}개 팀
+                        <h2 className="text-sm font-extrabold tracking-tight">
+                          {dept}
+                        </h2>
+                        <span className="hidden text-[11px] opacity-80 sm:inline">
+                          · {cfg.subtitle}
                         </span>
                       </div>
+                      <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold">
+                        {members.length}석
+                      </span>
+                    </div>
 
-                      {/* Team / Staff Interactive Rows */}
-                      <div className="divide-y divide-[#e5e5e5]">
-                        {deptMembers.map((member) => {
-                          const isActiveSelection =
-                            selectedMember?.id === member.id;
-                          const natCode =
-                            NATIONALITY_CODE[member.nationality] ||
-                            member.nationality;
+                    {/* Desks Floor Grid inside Room */}
+                    <div className={`grid flex-1 gap-4 p-4 ${cfg.gridCols}`}>
+                      {members.map((member) => {
+                        const isWorking = member.status === "근무중";
+                        const nat =
+                          NATIONALITY_BADGE[member.nationality] || {
+                            code: member.nationality,
+                            label: member.nationality,
+                          };
+                        const bubble = getBubbleText(member);
 
-                          return (
-                            <div
-                              key={member.id}
-                              onClick={() => setSelectedId(member.id)}
-                              className={`cursor-pointer p-3.5 transition ${
-                                isActiveSelection
-                                  ? "bg-[#eff6ff] ring-1 ring-inset ring-[#2563eb]"
-                                  : "hover:bg-[#fafafa]"
-                              }`}
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="rounded bg-[#f5f5f5] px-1.5 py-0.5 text-[11px] font-semibold text-[#404040] ring-1 ring-[#e5e5e5]">
-                                  {member.team}
+                        return (
+                          <div
+                            key={member.id}
+                            onClick={() => setSelectedId(member.id)}
+                            className="group relative flex cursor-pointer flex-col items-center pt-2 transition-transform duration-200 hover:-translate-y-1"
+                          >
+                            {/* Floating Short Speech Bubble */}
+                            <div className="speech-float relative mb-2 max-w-[200px] rounded-full border border-[#d6cfc2] bg-white px-3 py-1 text-center text-[11px] font-semibold text-[#292524] shadow-sm">
+                              <span className="line-clamp-1">{bubble}</span>
+                              <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b border-r border-[#d6cfc2] bg-white" />
+                            </div>
+
+                            {/* Character Portrait Sitting Behind Desk */}
+                            <div className="relative w-full max-w-[180px] overflow-hidden rounded-t-2xl border-2 border-b-0 border-[#d6cfc2] bg-white shadow-sm">
+                              <div className="relative aspect-square w-full overflow-hidden">
+                                <AvatarImage
+                                  src={member.avatar}
+                                  name={member.name}
+                                  className="h-full w-full transition-transform duration-300 group-hover:scale-105"
+                                />
+                                {/* Nationality Tag */}
+                                <span className="absolute left-2 top-2 rounded-md bg-black/65 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white backdrop-blur-xs">
+                                  {nat.code}
                                 </span>
-                                <StatusBadge status={member.status} />
+                                {/* Live Working LED Lamp */}
+                                <span
+                                  className={`absolute right-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow ${
+                                    isWorking
+                                      ? "bg-[#16a34a] text-white"
+                                      : "bg-white/90 text-[#44403c]"
+                                  }`}
+                                >
+                                  <span
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                      isWorking
+                                        ? "animate-ping bg-white"
+                                        : "bg-[#a8a29e]"
+                                    }`}
+                                  />
+                                  {member.status}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* 3D Wooden Office Desk Front & Brass Nameplate */}
+                            <div className="w-full max-w-[196px] rounded-xl border-b-4 border-[#3b2616] bg-gradient-to-b from-[#6d4c33] to-[#523723] p-2.5 text-white shadow-md">
+                              {/* Desk Surface Props Strip */}
+                              <div className="mb-1.5 flex items-center justify-between px-1">
+                                <div className="flex items-center gap-1.5">
+                                  {getDeskPropIcon(member.id, member.department)}
+                                  <span
+                                    className={`h-1.5 w-5 rounded-full ${
+                                      isWorking
+                                        ? "bg-[#4ade80] shadow-[0_0_6px_#4ade80]"
+                                        : "bg-white/25"
+                                    }`}
+                                  />
+                                </div>
+                                <Coffee className="h-3 w-3 text-[#fde68a]/80" />
                               </div>
 
-                              <div className="mt-2 flex items-baseline justify-between">
-                                <div className="flex items-baseline gap-1.5">
-                                  <span className="text-sm font-bold text-[#171717]">
-                                    {member.name}
-                                  </span>
-                                  <span className="text-xs font-medium text-[#525252]">
+                              {/* Acrylic / Brass Nameplate */}
+                              <div className="rounded-lg bg-[#27180d]/85 px-2.5 py-1.5 text-center ring-1 ring-[#b08968]/40">
+                                <div className="text-sm font-extrabold tracking-tight text-[#fef3c7]">
+                                  {member.name}{" "}
+                                  <span className="text-xs font-semibold text-[#d6c1ab]">
                                     {member.rank}
                                   </span>
                                 </div>
-                                <span className="font-mono text-[10px] font-semibold text-[#737373]">
-                                  {natCode}
-                                </span>
-                              </div>
-
-                              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#525252]">
-                                {member.role}
-                              </p>
-
-                              <div className="mt-2.5 rounded border border-[#e5e5e5] bg-[#fafafa] px-2.5 py-1.5">
-                                <div className="text-[10px] font-semibold text-[#737373]">
-                                  최근 진행 / 대기 업무
+                                <div className="mt-0.5 truncate text-[11px] font-medium text-[#e7d5c3]">
+                                  {member.team}
                                 </div>
-                                <p className="mt-0.5 line-clamp-2 text-[11px] text-[#262626]">
-                                  {member.currentTask}
-                                </p>
                               </div>
 
-                              <div className="mt-2.5 flex items-center justify-between gap-2">
-                                <span className="font-mono text-[10px] text-[#737373]">
-                                  staff/{member.id}.md
-                                </span>
+                              {/* Quick Action Buttons on Desk */}
+                              <div className="mt-2 grid grid-cols-2 gap-1.5">
                                 <button
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     copyText(
                                       `${member.name} 출근해`,
-                                      `${member.name} ${member.rank} 출근 명령어`
+                                      `${member.name} ${member.rank} 출근`
                                     );
                                   }}
-                                  className="inline-flex items-center gap-1 rounded border border-[#d4d4d4] bg-white px-2 py-1 text-[11px] font-semibold text-[#171717] transition hover:border-[#2563eb] hover:text-[#2563eb]"
+                                  className="flex items-center justify-center gap-1 rounded bg-[#146c54] py-1 text-[11px] font-bold text-white transition hover:bg-[#198769]"
                                 >
                                   <LogIn className="h-3 w-3" />
-                                  출근 복사
+                                  출근호출
                                 </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedId(member.id);
+                                  }}
+                                  className="flex items-center justify-center gap-1 rounded bg-white/15 py-1 text-[11px] font-semibold text-[#fef3c7] transition hover:bg-white/25"
+                                >
+                                  <FileText className="h-3 w-3" />
+                                  서류철
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          </div>
+        </main>
+      ) : (
+        /* =========================================================
+           VIEW 2: VISUAL PORTRAIT HIERARCHY ORG CHART TREE
+           ========================================================= */
+        <main className="org-wall-bg flex-1 overflow-x-auto p-6 md:p-10">
+          <div className="mx-auto min-w-[980px] max-w-[1440px]">
+            {/* Level 1: CEO Root Portrait Plaque */}
+            <div className="flex flex-col items-center">
+              <div className="relative flex items-center gap-4 rounded-2xl border-2 border-[#d97706] bg-[#0f352d] px-6 py-4 text-white shadow-xl">
+                <img
+                  src="/avatars/ceo.jpg"
+                  alt="대표님"
+                  className="h-20 w-20 rounded-xl border-2 border-[#fcd34d] object-cover shadow"
+                />
+                <div>
+                  <span className="rounded bg-[#d97706] px-2 py-0.5 text-[10px] font-black tracking-widest text-white">
+                    CHIEF EXECUTIVE OFFICER
+                  </span>
+                  <div className="mt-1 text-xl font-black">대표님</div>
+                  <div className="text-xs text-[#a7f3d0]">
+                    Jiwoo &amp; Co. 총괄 대표이사
+                  </div>
+                </div>
+              </div>
+
+              {/* Tree Trunk Stem Down */}
+              <div className="h-8 w-0.5 bg-[#78716c]" />
+            </div>
+
+            {/* Horizontal Tree Crossbar + 4 Department Columns */}
+            <div className="relative pt-6">
+              {/* Horizontal connector spanning across the 4 pillars */}
+              <div className="absolute left-[12.5%] right-[12.5%] top-0 h-0.5 bg-[#78716c]" />
+
+              <div className="grid grid-cols-4 gap-6">
+                {departments.slice(0, 4).map((dept) => {
+                  const deptMembers = staffList.filter(
+                    (s) => s.department === dept && matchesSearch(s)
+                  );
+                  const cfg = ROOM_CONFIG[dept] || ROOM_CONFIG["기획부"];
+
+                  return (
+                    <div key={dept} className="relative flex flex-col items-center">
+                      {/* Vertical stem up to horizontal crossbar */}
+                      <div className=" -mt-6 h-6 w-0.5 bg-[#78716c]" />
+
+                      {/* Department Signboard Node */}
+                      <div
+                        className={`w-full max-w-[230px] rounded-xl px-4 py-2.5 text-center shadow-md ${cfg.headerBg}`}
+                      >
+                        <div className="text-sm font-black tracking-wide">
+                          {dept}
+                        </div>
+                        <div className="text-[11px] opacity-85">
+                          {deptMembers.length}개 전담팀
+                        </div>
+                      </div>
+
+                      {/* Vertical tree line connecting Employee Lanyard ID Cards */}
+                      <div className="flex w-full flex-col items-center">
+                        {deptMembers.map((member) => {
+                          const isWorking = member.status === "근무중";
+                          const nat =
+                            NATIONALITY_BADGE[member.nationality] || {
+                              code: member.nationality,
+                              label: member.nationality,
+                            };
+
+                          return (
+                            <div
+                              key={member.id}
+                              className="flex w-full flex-col items-center"
+                            >
+                              {/* Connector segment */}
+                              <div className="h-5 w-0.5 bg-[#a8a29e]" />
+
+                              {/* Corporate Lanyard ID Badge Card */}
+                              <div
+                                onClick={() => setSelectedId(member.id)}
+                                className="group w-full max-w-[224px] cursor-pointer overflow-hidden rounded-2xl border border-[#d6d3d1] bg-white shadow-md transition duration-200 hover:-translate-y-1 hover:border-[#146c54] hover:shadow-xl"
+                              >
+                                {/* Top ID Card Lanyard Slot Bar */}
+                                <div className="flex items-center justify-between bg-[#f5f5f4] px-3 py-1.5">
+                                  <span className="font-mono text-[10px] font-bold text-[#57534e]">
+                                    JIWOO ID · {nat.code}
+                                  </span>
+                                  <span className="h-1.5 w-7 rounded-full bg-[#d6d3d1]" />
+                                  <span
+                                    className={`h-2.5 w-2.5 rounded-full ${
+                                      isWorking
+                                        ? "bg-[#16a34a] ring-2 ring-[#bbf7d0]"
+                                        : "bg-[#a8a29e]"
+                                    }`}
+                                    title={member.status}
+                                  />
+                                </div>
+
+                                {/* Large Square Character Portrait */}
+                                <div className="aspect-square w-full overflow-hidden bg-[#fafaf9]">
+                                  <AvatarImage
+                                    src={member.avatar}
+                                    name={member.name}
+                                    className="h-full w-full transition-transform duration-300 group-hover:scale-105"
+                                  />
+                                </div>
+
+                                {/* Concise ID Badge Footer */}
+                                <div className="p-3 text-center">
+                                  <span className="inline-block rounded-full bg-[#f5f5f4] px-2.5 py-0.5 text-[11px] font-bold text-[#44403c]">
+                                    {member.team}
+                                  </span>
+                                  <div className="mt-1.5 text-base font-black text-[#1c1917]">
+                                    {member.name}{" "}
+                                    <span className="text-xs font-bold text-[#57534e]">
+                                      {member.rank}
+                                    </span>
+                                  </div>
+
+                                  <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        copyText(
+                                          `${member.name} 출근해`,
+                                          `${member.name} 출근 명령어`
+                                        );
+                                      }}
+                                      className="flex items-center justify-center gap-1 rounded-lg bg-[#0f352d] py-1.5 text-[11px] font-bold text-white transition hover:bg-[#146c54]"
+                                    >
+                                      <LogIn className="h-3 w-3" />
+                                      출근
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedId(member.id);
+                                      }}
+                                      className="flex items-center justify-center gap-1 rounded-lg border border-[#d6d3d1] bg-[#fafaf9] py-1.5 text-[11px] font-bold text-[#292524] transition hover:bg-[#f5f5f4]"
+                                    >
+                                      <FileText className="h-3 w-3" />
+                                      인수인계
+                                    </button>
+                                  </div>
+                                </div>
                               </div>
                             </div>
                           );
                         })}
                       </div>
-                    </section>
+                    </div>
                   );
                 })}
               </div>
             </div>
-          ) : (
-            /* Directory Table View */
-            <div className="overflow-x-auto rounded-md border border-[#e5e5e5] bg-white">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#e5e5e5] bg-[#f5f5f5] text-[11px] font-semibold text-[#525252]">
-                    <th className="px-3.5 py-2.5">부서 / 팀</th>
-                    <th className="px-3.5 py-2.5">이름 · 직급</th>
-                    <th className="px-3.5 py-2.5">국적</th>
-                    <th className="px-3.5 py-2.5">전담 업무 및 현재 상태</th>
-                    <th className="px-3.5 py-2.5">상태</th>
-                    <th className="px-3.5 py-2.5 text-right">빠른 호출</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#e5e5e5]">
-                  {filteredStaff.map((member) => {
-                    const isSelected = selectedMember?.id === member.id;
-                    return (
-                      <tr
-                        key={member.id}
-                        onClick={() => setSelectedId(member.id)}
-                        className={`cursor-pointer transition ${
-                          isSelected ? "bg-[#eff6ff]" : "hover:bg-[#fafafa]"
+          </div>
+        </main>
+      )}
+
+      {/* =========================================================
+          SLIDE-OVER HANDOVER BINDER DRAWER (Opens ONLY on Click!)
+         ========================================================= */}
+      {selectedMember && (
+        <div
+          className="fixed inset-0 z-40 flex justify-end bg-black/35 backdrop-blur-[2px]"
+          onClick={() => setSelectedId(null)}
+        >
+          <aside
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl"
+          >
+            {/* Personnel Card Top Banner */}
+            <div className="border-b border-[#e7e5e4] bg-[#faf8f5] p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-[#0f352d] shadow-md">
+                    <AvatarImage
+                      src={selectedMember.avatar}
+                      name={selectedMember.name}
+                      className="h-full w-full"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-md bg-[#0f352d] px-2 py-0.5 text-[11px] font-bold text-white">
+                        {selectedMember.department} · {selectedMember.team}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                          selectedMember.status === "근무중"
+                            ? "bg-[#dcfce7] text-[#15803d]"
+                            : "bg-[#e7e5e4] text-[#44403c]"
                         }`}
                       >
-                        <td className="px-3.5 py-3 align-top">
-                          <div className="font-semibold text-[#171717]">
-                            {member.department}
-                          </div>
-                          <div className="text-[11px] text-[#525252]">
-                            {member.team}
-                          </div>
-                        </td>
-                        <td className="px-3.5 py-3 align-top">
-                          <span className="font-bold text-[#171717]">
-                            {member.name}
-                          </span>{" "}
-                          <span className="text-[#525252]">{member.rank}</span>
-                          <div className="font-mono text-[10px] text-[#737373]">
-                            {member.id}.md
-                          </div>
-                        </td>
-                        <td className="px-3.5 py-3 align-top text-[#525252]">
-                          {member.nationality}
-                        </td>
-                        <td className="max-w-md px-3.5 py-3 align-top">
-                          <div className="font-medium text-[#171717]">
-                            {member.role}
-                          </div>
-                          <div className="mt-0.5 text-[11px] text-[#525252]">
-                            현황: {member.currentTask}
-                          </div>
-                        </td>
-                        <td className="px-3.5 py-3 align-top">
-                          <StatusBadge status={member.status} />
-                        </td>
-                        <td className="px-3.5 py-3 text-right align-top">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              copyText(
-                                `${member.name} 출근해`,
-                                `${member.name} 출근 명령어`
-                              );
-                            }}
-                            className="inline-flex items-center gap-1 rounded border border-[#d4d4d4] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#171717] hover:border-[#2563eb] hover:text-[#2563eb]"
-                          >
-                            <ClipboardCopy className="h-3 w-3" />
-                            출근 복사
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </main>
-
-        {/* Right Inspector: Employee Personnel Card & Live Markdown Handover Editor */}
-        {selectedMember && (
-          <aside className="flex w-full shrink-0 flex-col border-t border-[#e5e5e5] bg-white lg:w-[440px] xl:w-[490px] lg:border-l lg:border-t-0">
-            {/* Employee Header */}
-            <div className="border-b border-[#e5e5e5] p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded bg-[#f5f5f5] px-2 py-0.5 text-[11px] font-semibold text-[#404040] ring-1 ring-[#e5e5e5]">
-                      {selectedMember.department} · {selectedMember.team}
-                    </span>
-                    <StatusBadge status={selectedMember.status} />
+                        {selectedMember.status}
+                      </span>
+                    </div>
+                    <h2 className="mt-1.5 text-xl font-black text-[#1c1917]">
+                      {selectedMember.name}{" "}
+                      <span className="text-sm font-bold text-[#57534e]">
+                        {selectedMember.rank}
+                      </span>
+                      <span className="ml-1.5 text-xs font-medium text-[#78716c]">
+                        ({selectedMember.nationality})
+                      </span>
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[#57534e]">
+                      {selectedMember.role}
+                    </p>
                   </div>
-                  <h2 className="mt-2 text-lg font-bold text-[#171717]">
-                    {selectedMember.name}{" "}
-                    <span className="text-sm font-medium text-[#525252]">
-                      {selectedMember.rank}
-                    </span>
-                    <span className="ml-2 text-xs font-normal text-[#737373]">
-                      ({selectedMember.nationality})
-                    </span>
-                  </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-[#525252]">
-                    {selectedMember.role}
-                  </p>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => setIsEditingProfile((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded border border-[#e5e5e5] bg-white px-2.5 py-1.5 text-xs font-medium text-[#404040] hover:bg-[#f5f5f5]"
+                  onClick={() => setSelectedId(null)}
+                  className="rounded-lg p-1.5 text-[#78716c] transition hover:bg-[#e7e5e4] hover:text-[#1c1917]"
                 >
-                  <Edit3 className="h-3.5 w-3.5" />
-                  {isEditingProfile ? "닫기" : "인사수정"}
+                  <X className="h-5 w-5" />
                 </button>
               </div>
 
-              {/* Project Path Row */}
-              <div className="mt-3 flex items-center justify-between gap-2 rounded border border-[#e5e5e5] bg-[#fafafa] px-2.5 py-1.5 text-[11px]">
-                <div className="flex min-w-0 items-center gap-1.5 text-[#525252]">
-                  <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#737373]" />
-                  <span className="truncate font-mono">
-                    {selectedMember.projectPath}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    copyText(selectedMember.projectPath, "담당 프로젝트 경로")
-                  }
-                  className="shrink-0 text-[11px] font-semibold text-[#2563eb] hover:underline"
-                >
-                  경로복사
-                </button>
-              </div>
-
-              {/* Inline Profile Edit Form */}
-              {isEditingProfile && (
-                <form
-                  onSubmit={handleSaveProfile}
-                  className="mt-3 space-y-2.5 rounded-md border border-[#bfdbfe] bg-[#eff6ff]/50 p-3 text-xs"
-                >
-                  <div className="font-semibold text-[#171717]">
-                    인사기록 및 담당 경로 수정
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="mb-1 block text-[11px] text-[#525252]">
-                        이름 (호출명)
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={profileForm.name}
-                        onChange={(e) =>
-                          setProfileForm({ ...profileForm, name: e.target.value })
-                        }
-                        className="w-full rounded border border-[#d4d4d4] bg-white px-2 py-1"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] text-[#525252]">
-                        직급
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={profileForm.rank}
-                        onChange={(e) =>
-                          setProfileForm({ ...profileForm, rank: e.target.value })
-                        }
-                        className="w-full rounded border border-[#d4d4d4] bg-white px-2 py-1"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] text-[#525252]">
-                        부서
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={profileForm.department}
-                        onChange={(e) =>
-                          setProfileForm({
-                            ...profileForm,
-                            department: e.target.value,
-                          })
-                        }
-                        className="w-full rounded border border-[#d4d4d4] bg-white px-2 py-1"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] text-[#525252]">
-                        소속 팀
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={profileForm.team}
-                        onChange={(e) =>
-                          setProfileForm({ ...profileForm, team: e.target.value })
-                        }
-                        className="w-full rounded border border-[#d4d4d4] bg-white px-2 py-1"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="mb-1 block text-[11px] text-[#525252]">
-                        국적
-                      </label>
-                      <input
-                        type="text"
-                        value={profileForm.nationality}
-                        onChange={(e) =>
-                          setProfileForm({
-                            ...profileForm,
-                            nationality: e.target.value,
-                          })
-                        }
-                        className="w-full rounded border border-[#d4d4d4] bg-white px-2 py-1"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] text-[#525252]">
-                        근무 상태
-                      </label>
-                      <select
-                        value={profileForm.status}
-                        onChange={(e) =>
-                          setProfileForm({
-                            ...profileForm,
-                            status: e.target.value as StaffStatus,
-                          })
-                        }
-                        className="w-full rounded border border-[#d4d4d4] bg-white px-2 py-1"
-                      >
-                        <option value="대기중">대기중</option>
-                        <option value="근무중">근무중</option>
-                        <option value="점검필요">점검필요</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-[11px] text-[#525252]">
-                      전담 업무 설명
-                    </label>
-                    <input
-                      type="text"
-                      value={profileForm.role}
-                      onChange={(e) =>
-                        setProfileForm({ ...profileForm, role: e.target.value })
-                      }
-                      className="w-full rounded border border-[#d4d4d4] bg-white px-2 py-1"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-[11px] text-[#525252]">
-                      담당 프로젝트 폴더 경로 (projectPath)
-                    </label>
-                    <input
-                      type="text"
-                      value={profileForm.projectPath}
-                      onChange={(e) =>
-                        setProfileForm({
-                          ...profileForm,
-                          projectPath: e.target.value,
-                        })
-                      }
-                      className="w-full rounded border border-[#d4d4d4] bg-white px-2 py-1 font-mono"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-[11px] text-[#525252]">
-                      현재 진행 업무 한 줄 요약
-                    </label>
-                    <input
-                      type="text"
-                      value={profileForm.currentTask}
-                      onChange={(e) =>
-                        setProfileForm({
-                          ...profileForm,
-                          currentTask: e.target.value,
-                        })
-                      }
-                      className="w-full rounded border border-[#d4d4d4] bg-white px-2 py-1"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1">
-                    <button
-                      type="button"
-                      onClick={handleDeleteStaff}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#dc2626] hover:underline"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      직원 삭제
-                    </button>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsEditingProfile(false)}
-                        className="rounded border border-[#d4d4d4] bg-white px-2.5 py-1 font-medium"
-                      >
-                        취소
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={isSaving}
-                        className="rounded bg-[#2563eb] px-3 py-1 font-semibold text-white hover:bg-[#1d4ed8]"
-                      >
-                        저장
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              )}
-
-              {/* One-Click Chat Command Dispatch Box */}
-              <div className="mt-3 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-3">
-                <div className="text-[11px] font-semibold text-[#171717]">
-                  안티그래비티 대화창 출퇴근 지시 복사
-                </div>
-                <div className="mt-2 grid grid-cols-2 gap-2">
+              {/* One-Click Chat Dispatch Controls */}
+              <div className="mt-4 rounded-xl border border-[#e7e5e4] bg-white p-3 shadow-xs">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() =>
                       copyText(
                         `${selectedMember.name} 출근해`,
-                        "새 대화창 출근 호출문"
+                        `${selectedMember.name} 출근 호출문`
                       )
                     }
-                    className="flex items-center justify-center gap-1.5 rounded bg-[#2563eb] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+                    className="flex items-center justify-center gap-1.5 rounded-lg bg-[#146c54] px-3 py-2 text-xs font-extrabold text-white transition hover:bg-[#0f513e]"
                   >
                     <LogIn className="h-3.5 w-3.5" />
                     &ldquo;{selectedMember.name} 출근해&rdquo; 복사
@@ -1041,21 +1170,20 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                         "퇴근 및 대화창 정리 명령어"
                       )
                     }
-                    className="flex items-center justify-center gap-1.5 rounded border border-[#d4d4d4] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#171717] transition hover:bg-[#f5f5f5]"
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-[#d6d3d1] bg-[#fafaf9] px-3 py-2 text-xs font-bold text-[#1c1917] transition hover:bg-[#f5f5f4]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     퇴근 + 창정리 복사
                   </button>
                 </div>
 
-                {/* Custom Task Order Builder */}
                 <div className="mt-2 flex gap-1.5">
                   <input
                     type="text"
                     value={customOrderText}
                     onChange={(e) => setCustomOrderText(e.target.value)}
                     placeholder={`${selectedMember.name}에게 바로 시킬 업무 입력...`}
-                    className="flex-1 rounded border border-[#d4d4d4] bg-white px-2.5 py-1.5 text-xs text-[#171717] placeholder-[#737373] focus:border-[#2563eb] focus:outline-none"
+                    className="flex-1 rounded-lg border border-[#d6d3d1] px-3 py-1.5 text-xs text-[#1c1917] placeholder-[#a8a29e] focus:border-[#146c54] focus:outline-none"
                   />
                   <button
                     type="button"
@@ -1067,33 +1195,28 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                       copyText(prompt, "출근 + 업무지시문");
                       setCustomOrderText("");
                     }}
-                    className="inline-flex shrink-0 items-center gap-1 rounded border border-[#171717] bg-[#171717] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#262626]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1c1917] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#292524]"
                   >
                     <Send className="h-3 w-3" />
-                    지시문 복사
+                    지시 복사
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Markdown Handover Document Tabs */}
-            <div className="flex items-center justify-between border-b border-[#e5e5e5] bg-[#fafafa] px-4 py-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#171717]">
-                <FileText className="h-3.5 w-3.5 text-[#2563eb]" />
-                인수인계 노트 (<code className="font-mono">{selectedMember.id}.md</code>)
-              </div>
-
-              <div className="flex items-center gap-1.5">
+            {/* Binder Folder Tabs */}
+            <div className="flex items-center justify-between border-b border-[#e7e5e4] bg-[#f5f5f4] px-5 py-2">
+              <div className="flex gap-1">
                 <button
                   type="button"
                   onClick={() => setDocTab("preview")}
-                  className={`rounded px-2.5 py-1 text-xs font-medium ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                     docTab === "preview"
-                      ? "bg-[#171717] text-white"
-                      : "text-[#525252] hover:bg-[#e5e5e5]/60"
+                      ? "bg-[#0f352d] text-white"
+                      : "text-[#57534e] hover:bg-[#e7e5e4]"
                   }`}
                 >
-                  문서 보기
+                  인수인계 서류철
                 </button>
                 <button
                   type="button"
@@ -1101,31 +1224,65 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                     setDraftContent(selectedMember.content);
                     setDocTab("edit");
                   }}
-                  className={`rounded px-2.5 py-1 text-xs font-medium ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                     docTab === "edit"
-                      ? "bg-[#171717] text-white"
-                      : "text-[#525252] hover:bg-[#e5e5e5]/60"
+                      ? "bg-[#0f352d] text-white"
+                      : "text-[#57534e] hover:bg-[#e7e5e4]"
                   }`}
                 >
-                  직접 편집 (.md)
+                  메모 직접 편집 (.md)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDocTab("profile")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    docTab === "profile"
+                      ? "bg-[#0f352d] text-white"
+                      : "text-[#57534e] hover:bg-[#e7e5e4]"
+                  }`}
+                >
+                  <Edit3 className="h-3 w-3" />
+                  인사·경로 설정
                 </button>
               </div>
+              <span className="font-mono text-[11px] text-[#78716c]">
+                {selectedMember.id}.md
+              </span>
             </div>
 
-            {/* Markdown Body Viewer / Editor */}
-            <div className="flex-1 overflow-y-auto p-4">
-              {docTab === "preview" ? (
-                <div className="space-y-2 text-xs leading-relaxed text-[#262626]">
+            {/* Binder Content Area */}
+            <div className="flex-1 overflow-y-auto p-5">
+              {docTab === "preview" && (
+                <div className="space-y-2.5 text-xs leading-relaxed text-[#292524]">
+                  <div className="mb-3 flex items-center justify-between rounded-lg border border-[#e7e5e4] bg-[#fafaf9] px-3 py-2">
+                    <div className="flex min-w-0 items-center gap-2 text-[#57534e]">
+                      <FolderOpen className="h-4 w-4 shrink-0 text-[#146c54]" />
+                      <span className="truncate font-mono text-[11px]">
+                        {selectedMember.projectPath}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyText(
+                          selectedMember.projectPath,
+                          "담당 프로젝트 폴더 경로"
+                        )
+                      }
+                      className="shrink-0 text-[11px] font-bold text-[#146c54] hover:underline"
+                    >
+                      경로복사
+                    </button>
+                  </div>
+
                   {selectedMember.content.split("\n").map((line, idx) => {
                     const trimmed = line.trim();
-                    if (!trimmed) {
-                      return <div key={idx} className="h-1.5" />;
-                    }
+                    if (!trimmed) return <div key={idx} className="h-1.5" />;
                     if (trimmed.startsWith("## ")) {
                       return (
                         <h3
                           key={idx}
-                          className="mt-4 border-b border-[#e5e5e5] pb-1 text-xs font-bold text-[#171717] first:mt-0"
+                          className="mt-4 border-b border-[#e7e5e4] pb-1 text-sm font-extrabold text-[#0f352d] first:mt-0"
                         >
                           {trimmed.replace(/^##\s+/, "")}
                         </h3>
@@ -1137,9 +1294,9 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                           key={idx}
                           type="button"
                           onClick={() => handleToggleChecklistLine(idx)}
-                          className="flex w-full items-start gap-2 rounded px-1.5 py-1 text-left transition hover:bg-[#f5f5f5]"
+                          className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-[#f5f5f4]"
                         >
-                          <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#737373]" />
+                          <Square className="mt-0.5 h-4 w-4 shrink-0 text-[#78716c]" />
                           <span>{trimmed.replace(/^- \[ \]\s+/, "")}</span>
                         </button>
                       );
@@ -1153,9 +1310,9 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                           key={idx}
                           type="button"
                           onClick={() => handleToggleChecklistLine(idx)}
-                          className="flex w-full items-start gap-2 rounded px-1.5 py-1 text-left text-[#737373] line-through transition hover:bg-[#f5f5f5]"
+                          className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-[#78716c] line-through transition hover:bg-[#f5f5f4]"
                         >
-                          <CheckSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16a34a]" />
+                          <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#16a34a]" />
                           <span>{trimmed.replace(/^- \[[xX]\]\s+/, "")}</span>
                         </button>
                       );
@@ -1163,7 +1320,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                     if (trimmed.startsWith("- ")) {
                       return (
                         <div key={idx} className="flex items-start gap-2 pl-1.5">
-                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#525252]" />
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#146c54]" />
                           <span>
                             {trimmed
                               .replace(/^-\s+/, "")
@@ -1172,85 +1329,250 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                         </div>
                       );
                     }
-                    if (/^\d+\.\s+/.test(trimmed)) {
-                      return (
-                        <div key={idx} className="pl-2 text-[#262626]">
-                          {trimmed.replace(/\*\*(.*?)\*\*/g, "$1")}
-                        </div>
-                      );
-                    }
                     return (
-                      <p key={idx} className="text-[#404040]">
+                      <p key={idx} className="text-[#44403c]">
                         {trimmed.replace(/\*\*(.*?)\*\*/g, "$1")}
                       </p>
                     );
                   })}
                 </div>
-              ) : (
-                <div className="flex h-full flex-col gap-2.5">
+              )}
+
+              {docTab === "edit" && (
+                <div className="flex h-full flex-col gap-3">
                   <textarea
                     value={draftContent}
                     onChange={(e) => setDraftContent(e.target.value)}
                     rows={18}
-                    className="w-full flex-1 rounded-md border border-[#d4d4d4] bg-[#fafafa] p-3 font-mono text-xs leading-relaxed text-[#171717] focus:border-[#2563eb] focus:bg-white focus:outline-none"
-                    placeholder="인수인계 마크다운 내용을 입력하세요..."
+                    className="w-full flex-1 rounded-xl border border-[#d6d3d1] bg-[#fafaf9] p-3.5 font-mono text-xs leading-relaxed text-[#1c1917] focus:border-[#146c54] focus:bg-white focus:outline-none"
                   />
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-[#737373]">
-                      단축키 <kbd className="rounded border px-1">Ctrl + S</kbd> 저장 지원
+                    <span className="text-[11px] text-[#78716c]">
+                      <kbd className="rounded border px-1.5 py-0.5">Ctrl + S</kbd>{" "}
+                      즉시 파일 저장
                     </span>
                     <button
                       type="button"
                       disabled={isSaving}
                       onClick={handleSaveContent}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#2563eb] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1d4ed8]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#146c54] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#0f513e]"
                     >
                       <Save className="h-3.5 w-3.5" />
-                      {isSaving ? "저장 중..." : "파일에 저장 (.md)"}
+                      {isSaving ? "저장 중..." : "원본 .md 파일에 저장"}
                     </button>
                   </div>
                 </div>
               )}
+
+              {docTab === "profile" && (
+                <form onSubmit={handleSaveProfile} className="space-y-3 text-xs">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block font-bold text-[#44403c]">
+                        이름 (호출명)
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={profileForm.name}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, name: e.target.value })
+                        }
+                        className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-bold text-[#44403c]">
+                        직급
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={profileForm.rank}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, rank: e.target.value })
+                        }
+                        className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-bold text-[#44403c]">
+                        부서
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={profileForm.department}
+                        onChange={(e) =>
+                          setProfileForm({
+                            ...profileForm,
+                            department: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-bold text-[#44403c]">
+                        소속 팀
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={profileForm.team}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, team: e.target.value })
+                        }
+                        className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-bold text-[#44403c]">
+                        국적
+                      </label>
+                      <input
+                        type="text"
+                        value={profileForm.nationality}
+                        onChange={(e) =>
+                          setProfileForm({
+                            ...profileForm,
+                            nationality: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-bold text-[#44403c]">
+                        근무 상태 램프
+                      </label>
+                      <select
+                        value={profileForm.status}
+                        onChange={(e) =>
+                          setProfileForm({
+                            ...profileForm,
+                            status: e.target.value as StaffStatus,
+                          })
+                        }
+                        className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
+                      >
+                        <option value="대기중">대기중</option>
+                        <option value="근무중">근무중</option>
+                        <option value="점검필요">점검필요</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-bold text-[#44403c]">
+                      전담 업무
+                    </label>
+                    <input
+                      type="text"
+                      value={profileForm.role}
+                      onChange={(e) =>
+                        setProfileForm({ ...profileForm, role: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-bold text-[#44403c]">
+                      연결할 작업 폴더 경로 (projectPath)
+                    </label>
+                    <input
+                      type="text"
+                      value={profileForm.projectPath}
+                      onChange={(e) =>
+                        setProfileForm({
+                          ...profileForm,
+                          projectPath: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2 font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-bold text-[#44403c]">
+                      책상 말풍선 (현재 진행 상태 한 줄)
+                    </label>
+                    <input
+                      type="text"
+                      value={profileForm.currentTask}
+                      onChange={(e) =>
+                        setProfileForm({
+                          ...profileForm,
+                          currentTask: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between pt-3">
+                    <button
+                      type="button"
+                      onClick={handleDeleteStaff}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#dc2626] hover:underline"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      퇴사 처리(파일 삭제)
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSaving}
+                      className="rounded-lg bg-[#146c54] px-4 py-2 font-extrabold text-white hover:bg-[#0f513e]"
+                    >
+                      인사기록 저장
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
 
-            {/* Inspector Footer: Exact File Path & Timestamp */}
-            <div className="flex items-center justify-between border-t border-[#e5e5e5] bg-[#fafafa] px-4 py-2.5 text-[11px] text-[#737373]">
-              <span>최종 갱신: {selectedMember.updatedAt || "-"}</span>
+            {/* Binder Footer */}
+            <div className="flex items-center justify-between border-t border-[#e7e5e4] bg-[#fafaf9] px-5 py-2.5 text-[11px] text-[#78716c]">
+              <span>최근 인수인계: {selectedMember.updatedAt || "-"}</span>
               <button
                 type="button"
                 onClick={() =>
                   copyText(selectedMember.filePath, "인수인계 .md 파일 절대경로")
                 }
-                className="font-semibold text-[#404040] hover:text-[#2563eb] hover:underline"
+                className="inline-flex items-center gap-1 font-bold text-[#0f352d] hover:underline"
               >
-                .md 파일 경로 복사
+                <ClipboardCopy className="h-3 w-3" />
+                .md 경로 복사
               </button>
             </div>
           </aside>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Modal 1: Hire New Employee */}
+      {/* =========================================================
+          MODAL 1: HIRE NEW EMPLOYEE
+         ========================================================= */}
       {isHireModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-md border border-[#e5e5e5] bg-white p-5 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-3">
-              <h3 className="text-sm font-bold text-[#171717]">
-                Jiwoo &amp; Co. 신규 AI 직원 채용
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+              <h3 className="text-base font-black text-[#1c1917]">
+                Jiwoo &amp; Co. 신규 직원 채용
               </h3>
               <button
                 type="button"
                 onClick={() => setIsHireModalOpen(false)}
-                className="text-[#737373] hover:text-[#171717]"
+                className="text-[#78716c] hover:text-[#1c1917]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
             <form onSubmit={handleHireSubmit} className="mt-4 space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="mb-1 block font-medium text-[#404040]">
+                  <label className="mb-1 block font-bold text-[#44403c]">
                     이름 (호출명) *
                   </label>
                   <input
@@ -1261,11 +1583,11 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                     onChange={(e) =>
                       setHireForm({ ...hireForm, name: e.target.value })
                     }
-                    className="w-full rounded border border-[#d4d4d4] px-2.5 py-1.5"
+                    className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-[#404040]">
+                  <label className="mb-1 block font-bold text-[#44403c]">
                     영문 파일 ID (.md) *
                   </label>
                   <input
@@ -1276,14 +1598,14 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                     onChange={(e) =>
                       setHireForm({ ...hireForm, id: e.target.value })
                     }
-                    className="w-full rounded border border-[#d4d4d4] px-2.5 py-1.5 font-mono"
+                    className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2 font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label className="mb-1 block font-medium text-[#404040]">
+                  <label className="mb-1 block font-bold text-[#44403c]">
                     부서 *
                   </label>
                   <input
@@ -1294,7 +1616,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                     onChange={(e) =>
                       setHireForm({ ...hireForm, department: e.target.value })
                     }
-                    className="w-full rounded border border-[#d4d4d4] px-2.5 py-1.5"
+                    className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
                   />
                   <datalist id="dept-options">
                     {departments.map((d) => (
@@ -1303,7 +1625,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                   </datalist>
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-[#404040]">
+                  <label className="mb-1 block font-bold text-[#44403c]">
                     소속 팀 *
                   </label>
                   <input
@@ -1314,45 +1636,45 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                     onChange={(e) =>
                       setHireForm({ ...hireForm, team: e.target.value })
                     }
-                    className="w-full rounded border border-[#d4d4d4] px-2.5 py-1.5"
+                    className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-[#404040]">
+                  <label className="mb-1 block font-bold text-[#44403c]">
                     직급 *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="예: 대리 / 팀장"
+                    placeholder="예: 대리"
                     value={hireForm.rank}
                     onChange={(e) =>
                       setHireForm({ ...hireForm, rank: e.target.value })
                     }
-                    className="w-full rounded border border-[#d4d4d4] px-2.5 py-1.5"
+                    className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block font-medium text-[#404040]">
-                  전담 업무 설명 *
+                <label className="mb-1 block font-bold text-[#44403c]">
+                  전담 업무 *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="예: 앱 아이콘·썸네일 및 브랜드 에셋 제작 전담"
+                  placeholder="예: 앱 아이콘 및 브랜드 비주얼 제작"
                   value={hireForm.role}
                   onChange={(e) =>
                     setHireForm({ ...hireForm, role: e.target.value })
                   }
-                  className="w-full rounded border border-[#d4d4d4] px-2.5 py-1.5"
+                  className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block font-medium text-[#404040]">
-                  연결할 작업 폴더 경로
+                <label className="mb-1 block font-bold text-[#44403c]">
+                  작업 폴더 경로
                 </label>
                 <input
                   type="text"
@@ -1360,24 +1682,24 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                   onChange={(e) =>
                     setHireForm({ ...hireForm, projectPath: e.target.value })
                   }
-                  className="w-full rounded border border-[#d4d4d4] px-2.5 py-1.5 font-mono"
+                  className="w-full rounded-lg border border-[#d6d3d1] px-3 py-2 font-mono"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-3">
                 <button
                   type="button"
                   onClick={() => setIsHireModalOpen(false)}
-                  className="rounded border border-[#d4d4d4] px-3 py-1.5 font-medium"
+                  className="rounded-lg border border-[#d6d3d1] px-4 py-2 font-bold"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded bg-[#2563eb] px-4 py-1.5 font-semibold text-white hover:bg-[#1d4ed8]"
+                  className="rounded-lg bg-[#0f352d] px-4 py-2 font-extrabold text-white hover:bg-[#146c54]"
                 >
-                  채용 및 .md 생성
+                  책상 배정 및 .md 생성
                 </button>
               </div>
             </form>
@@ -1385,76 +1707,69 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
         </div>
       )}
 
-      {/* Modal 2: Quick Usage Guide */}
+      {/* =========================================================
+          MODAL 2: QUICK USAGE GUIDE
+         ========================================================= */}
       {isGuideOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-md border border-[#e5e5e5] bg-white p-5 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-3">
-              <h3 className="text-sm font-bold text-[#171717]">
-                Jiwoo &amp; Co. 대화창 출퇴근 &amp; 인수인계 사용 가이드
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-[#e7e5e4] bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#e7e5e4] pb-3">
+              <h3 className="text-base font-black text-[#1c1917]">
+                Jiwoo &amp; Co. 오피스 사용 가이드
               </h3>
               <button
                 type="button"
                 onClick={() => setIsGuideOpen(false)}
-                className="text-[#737373] hover:text-[#171717]"
+                className="text-[#78716c] hover:text-[#1c1917]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-4 space-y-3 text-xs leading-relaxed text-[#404040]">
-              <div className="rounded border border-[#e5e5e5] bg-[#fafafa] p-3">
-                <div className="font-bold text-[#171717]">
-                  1. 새 대화창에서 직원 출근시키기 (3초 인수인계)
+            <div className="mt-4 space-y-3 text-xs leading-relaxed text-[#44403c]">
+              <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5">
+                <div className="font-extrabold text-[#0f352d]">
+                  1. 출근 호출 (새 대화창 시작 시)
                 </div>
                 <p className="mt-1">
-                  안티그래비티 새 대화창을 열고{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#2563eb] ring-1 ring-[#e5e5e5]">
+                  직원 책상의 <strong>[출근호출]</strong> 버튼을 눌러 복사하거나 새 대화창에{" "}
+                  <code className="rounded bg-white px-1.5 py-0.5 font-bold text-[#146c54] ring-1 ring-[#d6d3d1]">
                     오하요 출근해
-                  </code>{" "}
-                  또는{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#2563eb] ring-1 ring-[#e5e5e5]">
-                    돈세라 출근해
                   </code>
-                  라고만 입력하세요. 에이전트가 자동으로 해당 직원의{" "}
-                  <code className="font-mono">.md</code> 파일을 읽고 지난 작업을 이어받으며, 대화창 제목도{" "}
-                  <strong>[개발1팀] 오하요 팀장 · 일본어 PWA</strong>처럼 자동 변경합니다.
+                  라고 입력하시면, 자기 <code className="font-mono">.md</code> 서류철을 읽고 대화창 제목까지 자동 세팅한 뒤 출근합니다.
                 </p>
               </div>
 
-              <div className="rounded border border-[#e5e5e5] bg-[#fafafa] p-3">
-                <div className="font-bold text-[#171717]">
-                  2. 대화가 길어졌을 때 퇴근 &amp; 창 정리하기
+              <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5">
+                <div className="font-extrabold text-[#0f352d]">
+                  2. 퇴근 &amp; 대화창 자동 정리 (대화가 길어졌을 때)
                 </div>
                 <p className="mt-1">
-                  컨텍스트가 많이 찼다면{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#171717] ring-1 ring-[#e5e5e5]">
+                  대화창에{" "}
+                  <code className="rounded bg-white px-1.5 py-0.5 font-bold text-[#1c1917] ring-1 ring-[#d6d3d1]">
                     퇴근하고 창 정리해
                   </code>
-                  라고 말씀하세요. 오늘 결정한 중요 내용과 다음 할 일을{" "}
-                  <code className="font-mono">.md</code> 파일에 스스로 기록한 뒤, 꽉 찬 대화창을 보관(Archive) 처리하여 왼쪽 목록을 깔끔하게 비워줍니다.
+                  라고 지시하시면 오늘 작업한 내용과 다음 할 일을{" "}
+                  <code className="font-mono">.md</code> 서류철에 기록하고, 기존 대화창을 보관(Archive) 처리합니다.
                 </p>
               </div>
 
-              <div className="rounded border border-[#e5e5e5] bg-[#fafafa] p-3">
-                <div className="font-bold text-[#171717]">
-                  3. 누구에게 시켰는지 헷갈릴 때
+              <div className="rounded-xl border border-[#e7e5e4] bg-[#fafaf9] p-3.5">
+                <div className="font-extrabold text-[#0f352d]">
+                  3. 서류철 확인 및 직접 지시 메모
                 </div>
                 <p className="mt-1">
-                  본 인트라넷 화면에서 검색하거나, 아무 대화창에서나{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#171717] ring-1 ring-[#e5e5e5]">
-                    정리해 부장 출근해. 전체 진행 상황 브리핑해줘
-                  </code>
-                  라고 시키시면 11명 전 직원의 노트를 읽고 한눈에 보고합니다.
+                  사무실에서 아무 직원의 캐릭터나 책상을 클릭하면 우측에서{" "}
+                  <strong>인수인계 서류철</strong>이 열리며, 실시간으로 메모를 확인하거나 직접 수정할 수 있습니다.
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 flex justify-end">
+            <div className="mt-5 flex justify-end">
               <button
                 type="button"
                 onClick={() => setIsGuideOpen(false)}
-                className="rounded bg-[#171717] px-4 py-1.5 text-xs font-semibold text-white"
+                className="rounded-lg bg-[#0f352d] px-5 py-2 text-xs font-extrabold text-white"
               >
                 확인
               </button>

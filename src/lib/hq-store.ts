@@ -17,6 +17,7 @@ export interface StaffMember {
   currentTask: string;
   updatedAt: string;
   order: number;
+  avatar: string;
   content: string;
   filePath: string;
 }
@@ -26,6 +27,7 @@ export const DEPT_ORDER = ["기획부", "개발부", "마케팅부", "재정부"
 const HQ_ROOT = path.join(process.cwd(), "hq-data");
 const STAFF_DIR = path.join(HQ_ROOT, "staff");
 const ORG_CHART_PATH = path.join(HQ_ROOT, "ORG_CHART.md");
+const PUBLIC_AVATARS_DIR = path.join(process.cwd(), "public", "avatars");
 
 export function formatKstNow(): string {
   const now = new Date();
@@ -36,6 +38,19 @@ export function formatKstNow(): string {
   const hh = String(kst.getUTCHours()).padStart(2, "0");
   const min = String(kst.getUTCMinutes()).padStart(2, "0");
   return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+}
+
+async function resolveAvatarUrl(id: string, explicitAvatar?: string): Promise<string> {
+  if (explicitAvatar) return explicitAvatar;
+  for (const ext of ["png", "jpg", "webp"]) {
+    try {
+      await fs.access(path.join(PUBLIC_AVATARS_DIR, `${id}.${ext}`));
+      return `/avatars/${id}.${ext}`;
+    } catch {
+      // try next extension
+    }
+  }
+  return "";
 }
 
 export async function getAllStaff(): Promise<StaffMember[]> {
@@ -50,6 +65,10 @@ export async function getAllStaff(): Promise<StaffMember[]> {
     const raw = await fs.readFile(fullPath, "utf-8");
     const parsed = matter(raw);
     const id = String(parsed.data.id || file.replace(/\.md$/, ""));
+    const avatar = await resolveAvatarUrl(
+      id,
+      parsed.data.avatar ? String(parsed.data.avatar) : undefined
+    );
 
     members.push({
       id,
@@ -64,6 +83,7 @@ export async function getAllStaff(): Promise<StaffMember[]> {
       currentTask: String(parsed.data.currentTask || "대기 중"),
       updatedAt: String(parsed.data.updatedAt || ""),
       order: Number(parsed.data.order ?? 99),
+      avatar,
       content: parsed.content.trim(),
       filePath: fullPath,
     });
@@ -87,6 +107,10 @@ export async function getStaffById(id: string): Promise<StaffMember | null> {
   try {
     const raw = await fs.readFile(fullPath, "utf-8");
     const parsed = matter(raw);
+    const avatar = await resolveAvatarUrl(
+      safeId,
+      parsed.data.avatar ? String(parsed.data.avatar) : undefined
+    );
     return {
       id: safeId,
       name: String(parsed.data.name || safeId),
@@ -100,6 +124,7 @@ export async function getStaffById(id: string): Promise<StaffMember | null> {
       currentTask: String(parsed.data.currentTask || "대기 중"),
       updatedAt: String(parsed.data.updatedAt || ""),
       order: Number(parsed.data.order ?? 99),
+      avatar,
       content: parsed.content.trim(),
       filePath: fullPath,
     };
@@ -108,13 +133,15 @@ export async function getStaffById(id: string): Promise<StaffMember | null> {
   }
 }
 
-export async function saveStaffMember(member: Omit<StaffMember, "filePath">): Promise<StaffMember> {
+export async function saveStaffMember(
+  member: Omit<StaffMember, "filePath" | "avatar"> & { avatar?: string }
+): Promise<StaffMember> {
   await fs.mkdir(STAFF_DIR, { recursive: true });
   const safeId = member.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const fullPath = path.join(STAFF_DIR, `${safeId}.md`);
   const updatedAt = formatKstNow();
 
-  const frontmatter = {
+  const frontmatter: Record<string, unknown> = {
     id: safeId,
     name: member.name,
     rank: member.rank,
@@ -129,14 +156,21 @@ export async function saveStaffMember(member: Omit<StaffMember, "filePath">): Pr
     order: member.order,
   };
 
+  if (member.avatar) {
+    frontmatter.avatar = member.avatar;
+  }
+
   const fileOutput = matter.stringify(`\n${member.content.trim()}\n`, frontmatter);
   await fs.writeFile(fullPath, fileOutput, "utf-8");
   await syncOrgChartMarkdown();
+
+  const avatar = await resolveAvatarUrl(safeId, member.avatar);
 
   return {
     ...member,
     id: safeId,
     updatedAt,
+    avatar,
     filePath: fullPath,
   };
 }
