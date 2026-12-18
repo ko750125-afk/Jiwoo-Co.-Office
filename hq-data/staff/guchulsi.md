@@ -30,7 +30,7 @@ order: 2
 - [ ] 앱별 패키지명·서명키(.jks) 및 플레이 콘솔 심사 단계 점검 대기
 
 ## 3. 중요 결정 사항 & 핵심 메모 (Key Memory)
-- **[전사 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
+- **[전체 직원 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
 - 스토어 출시 시 각 언어 PWA별 서명키(`.jks` / `.keystore`) 경로와 버전 코드(`versionCode`) 이력을 본 인수인계서에 반드시 기록해 분실 및 충돌을 방지할 것.
 - **노비노비 한국어판(`nobinobi_kr`) Google Play 출시·인앱결제 기준 (신규 앱 출시 시 템플릿 활용):**
   - 프로젝트 경로: `D:\000_New Projects\nobinobi_kr` (구 `nihongo_gakkou`에서 변경됨) / AAB 빌드 경로: `android-twa\app\build\outputs\bundle\release\app-release.aab`

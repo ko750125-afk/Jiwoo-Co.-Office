@@ -28,7 +28,7 @@ order: 3
 - [ ] 대표님 지시에 따라 메인 노비노비 또는 서브 PWA 우선 작업 착수 대기
 
 ## 3. 중요 결정 사항 & 핵심 메모 (Key Memory)
-- **[전사 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
+- **[전체 직원 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
 - 일본인 대상 한국어 사이트는 한국어개발팀 **한세종 팀장** 담당이므로 절대 혼동하지 말고, 본 팀은 **한국인이 배우는 일본어 PWA**에만 집중할 것.
 
 ## 4. 다음 출근 시 바로 할 일 (Next Action)

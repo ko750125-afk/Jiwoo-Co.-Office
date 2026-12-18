@@ -42,7 +42,6 @@ const BUILTIN_AVATAR_STAFF = new Set([
   "hwanggeumbi",
   "honggwanggo",
   "yugudok",
-  "insuta",
   "burogu",
   "donsera",
 ]);

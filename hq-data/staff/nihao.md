@@ -26,7 +26,7 @@ order: 4
 - [ ] 런칭 착수 시 `ChinchaHangul` 또는 `nobinobi` 검증 구조를 베이스로 신규 폴더 초기화 대기
 
 ## 3. 중요 결정 사항 & 핵심 메모 (Key Memory)
-- **[전사 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
+- **[전체 직원 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
 - 중국어 간체자 표기 시 한국 한자 폰트로 깨지지 않도록 웹폰트(`Noto Sans SC` 등) 및 `lang="zh-CN"` 속성을 항상 점검할 것.
 
 ## 4. 다음 출근 시 바로 할 일 (Next Action)

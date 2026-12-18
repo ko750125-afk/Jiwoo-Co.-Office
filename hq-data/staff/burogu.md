@@ -71,7 +71,7 @@ order: 10
   - 앱 소개 카드 & 배너: `output/google_play_store/` (`00_feature_graphic_1024x500.png`, `01`~`07_*_1080x1920.png`)
 - **주의 (자동화 기술 제약):**
   - 안티그래비티 내장 `browser` 서브에이전트는 이미지 업로드(`setInputFiles`)마다 보안 승인 팝업이 떠서 대표님께 반복 확인을 요구하는 불편함이 있음 → 대량 예약 발행 시 **엘도(ELDO, `connect-ai-browser`)** 활용 방안 우선 검토 필요.
-- **[전사 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (`https://labs.google/fx/ko/tools/flow`)**에서 이미지를 직접 생성·다운로드할 것.
+- **[전체 직원 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (`https://labs.google/fx/ko/tools/flow`)**에서 이미지를 직접 생성·다운로드할 것.
 
 ### D. 발행 이력 로그 (중복 방지 — `2026-12-18` 기준 최신)
 - **기발행 완료 (`2026-11-26` ~ `2026-12-06`, 12편):**

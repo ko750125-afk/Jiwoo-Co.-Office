@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Jiwoo & Co. 8F 사내 오피스",
+  "short_name": "Jiwoo & Co.",
+  "description": "Jiwoo & Co. 비주얼 사내 오피스 및 AI 직원 업무 지휘 본부",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b241e",
+  "theme_color": "#0b241e",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -28,7 +28,7 @@ order: 5
 - [ ] 신규 정규 영어 회화 PWA 확장 또는 기존 2종 고도화 우선순위 확인 대기
 
 ## 3. 중요 결정 사항 & 핵심 메모 (Key Memory)
-- **[전사 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
+- **[전체 직원 필독 지침 - 이미지 생성]:** 내장 이미지 생성 도구가 쿼터/한도로 막히면 대기하지 말고 즉시 **엘도(ELDO, connect-ai-browser) 또는 크롬(Chrome) 브라우저**를 사용해 **Google Flow (https://labs.google/fx/ko/tools/flow)**에 가서 이미지를 직접 생성·다운로드할 것.
 - 모바일 웹(PWA) 환경에서 오디오 자동 재생 제약(iOS Safari / Android Chrome)이 발생하지 않도록 사용자 탭 기반 오디오 컨텍스트 처리 원칙 준수.
 
 ## 4. 다음 출근 시 바로 할 일 (Next Action)

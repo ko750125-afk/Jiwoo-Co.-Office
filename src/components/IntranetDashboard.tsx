@@ -61,13 +61,12 @@ const HOBBY_CAPTION: Record<string, string> = {
   hwanggeumbi: "주말 취미 · 컨트리클럽 골프 라운딩",
   honggwanggo: "밤 취미 · 스픽이지 재즈 & 위스키 바",
   yugudok: "밤 취미 · 루프탑 라운지 DJ 디제잉",
-  insuta: "일상 루틴 · 고층 시티뷰 피트니스 웨이트",
   burogu: "일상 루틴 · 프라이빗 리포머 기구 필라테스",
   donsera: "밤 일상 · 펜트하우스 자쿠지 테라스 와인",
 };
 
 const SHORT_SPEECH_FALLBACK: Record<string, string> = {
-  jeongrihae: "전사 업무 교통정리 대기!",
+  jeongrihae: "기획·인사·전체 컨트롤 대기!",
   guchulsi: "구글 스토어 프리패스 대기!",
   ohayo: "오하요! 일본어 PWA 대기중",
   nihao: "니하오! 중국어 PWA 대기중",
@@ -75,8 +74,7 @@ const SHORT_SPEECH_FALLBACK: Record<string, string> = {
   hansejong: "일본향 한국어 앱 대기중!",
   hwanggeumbi: "황금비율 비주얼 에셋 대기!",
   honggwanggo: "구글 애즈 효율 분석 대기!",
-  yugudok: "유튜브 자동 업로드 스탠바이",
-  insuta: "인스타 릴스 업로드 대기중",
+  yugudok: "유튜브·릴스 업로드 스탠바이",
   burogu: "SEO 블로그 자동 발행 대기",
   donsera: "1원 오차 없는 칼정산 대기!",
 };
@@ -135,7 +133,7 @@ const ROOM_CONFIG: Record<
     headerBg: "bg-[#7c2d12] text-white",
     rugBg: "bg-[#fdf8f5]/90",
     borderAccent: "border-[#d8b09c]",
-    gridCols: "grid-cols-1 sm:grid-cols-2",
+    gridCols: "grid-cols-1 sm:grid-cols-3",
     colSpan: "xl:order-5 xl:col-span-6",
   },
 };
@@ -145,7 +143,6 @@ function getDeskPropIcon(id: string, dept: string) {
     case "jeongrihae":
       return <Tablet className="h-3.5 w-3.5 text-[#cbd5e1]" />;
     case "guchulsi":
-    case "insuta":
       return <Smartphone className="h-3.5 w-3.5 text-[#86efac]" />;
     case "hwanggeumbi":
       return <Palette className="h-3.5 w-3.5 text-[#f9a8d4]" />;
@@ -712,21 +709,21 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                       CEO SUITE · 대표이사실
                     </span>
                     <span className="text-xs font-semibold text-[#57412d]">
-                      전사 총괄 지휘석
+                      회사 총괄 지휘석
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() =>
                       copyText(
-                        "정리해 부장 출근해. 전 부서 인수인계 현황 한눈에 브리핑해줘.",
-                        "기획부장 호출 인터폰"
+                        "정리해 본부장 출근해. 전체 부서 인수인계 현황 한눈에 브리핑해줘.",
+                        "본부장 호출 인터폰"
                       )
                     }
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f352d] px-3 py-1.5 text-xs font-bold text-[#fcd34d] shadow transition hover:bg-[#145346]"
                   >
                     <PhoneCall className="h-3.5 w-3.5" />
-                    비서·기획부장 브리핑 호출
+                    본부장 브리핑 호출
                   </button>
                 </div>
 
