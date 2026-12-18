@@ -49,6 +49,20 @@ const NATIONALITY_BADGE: Record<string, { code: string; label: string }> = {
   미국: { code: "US", label: "미국" },
 };
 
+const HOBBY_CAPTION: Record<string, string> = {
+  jeongrihae: "퇴근 후 취미 · 복싱 짐 트레이닝",
+  guchulsi: "주말 취미 · 골든아워 해변 서핑",
+  ohayo: "주말 일상 · 노천 온천 료칸 힐링",
+  nihao: "밤 일상 · 도심 야경 오픈카 드라이브",
+  hello: "주말 취미 · 선셋 럭셔리 요트 세일링",
+  hansejong: "주말 일상 · 루프탑 인피니티풀 수영",
+  honggwanggo: "밤 취미 · 스픽이지 재즈 & 위스키 바",
+  yugudok: "밤 취미 · 루프탑 라운지 DJ 디제잉",
+  insuta: "일상 루틴 · 고층 시티뷰 피트니스 웨이트",
+  burogu: "일상 루틴 · 프라이빗 리포머 기구 필라테스",
+  donsera: "밤 일상 · 펜트하우스 자쿠지 테라스 와인",
+};
+
 const SHORT_SPEECH_FALLBACK: Record<string, string> = {
   jeongrihae: "전사 업무 교통정리 대기!",
   guchulsi: "구글 스토어 프리패스 대기!",
@@ -191,7 +205,7 @@ function AvatarImage({
       className={`${
         mode === "full"
           ? "object-contain object-center"
-          : "scale-[1.08] object-cover object-[50%_16%]"
+          : "object-cover object-top"
       } ${className}`}
     />
   );
@@ -205,6 +219,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
 
   // Clicking an employee opens the Full-Body Showcase + Handover Modal!
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showcaseMode, setShowcaseMode] = useState<"hobby" | "work">("hobby");
   const [isZoomFullBody, setIsZoomFullBody] = useState<boolean>(false);
   const [docTab, setDocTab] = useState<"preview" | "edit" | "profile">(
     "preview"
@@ -288,6 +303,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
       currentTask: selectedMember.currentTask,
     });
     setDocTab("preview");
+    setShowcaseMode("hobby");
     setIsZoomFullBody(false);
   }, [selectedMember?.id]);
 
@@ -540,7 +556,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
               </span>
             </div>
             <p className="text-[11px] text-[#a7f3d0]/80">
-              직원을 클릭하면 전신 실사 프로필과 인수인계 서류철이 함께 열립니다
+              첫 화면은 사무실 업무 스냅 · 클릭하면 퇴근 후 일상·취미 스냅과 서류철이 열립니다
             </p>
           </div>
         </div>
@@ -735,10 +751,10 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                   </div>
                   <div className="text-xs leading-snug text-[#44403c]">
                     <div className="font-bold text-[#1c1917]">
-                      클릭 시 전신 프로필 &amp; 서류철 오픈
+                      클릭 시 일상·취미 스냅 &amp; 서류철 오픈
                     </div>
                     <p className="mt-0.5 text-[11px] text-[#78716c]">
-                      각 직원을 클릭하시면 머리부터 발끝까지 나오는 실사 전신 모습과 인수인계서를 확인하실 수 있습니다.
+                      사무실에 앉아 일하는 직원을 클릭하시면 퇴근 후 매력적인 취미 일상 모습과 인수인계서를 보실 수 있습니다.
                     </p>
                   </div>
                 </div>
@@ -830,9 +846,9 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                               <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b border-r border-[#d6cfc2] bg-white" />
                             </div>
 
-                            {/* Upper-Body Photorealistic Portrait Window Behind Desk */}
-                            <div className="relative w-full max-w-[186px] overflow-hidden rounded-t-2xl border-2 border-b-0 border-[#d6cfc2] bg-[#fafaf9] shadow-sm">
-                              <div className="relative aspect-[4/5] w-full overflow-hidden">
+                            {/* Seated Office Work Snap Window Behind Desk */}
+                            <div className="relative w-full max-w-[192px] overflow-hidden rounded-t-2xl border-2 border-b-0 border-[#d6cfc2] bg-[#fafaf9] shadow-sm">
+                              <div className="relative aspect-[3/4] w-full overflow-hidden">
                                 <AvatarImage
                                   src={member.avatar}
                                   name={member.name}
@@ -843,10 +859,10 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                                 <span className="absolute left-2 top-2 rounded-md bg-black/65 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white backdrop-blur-xs">
                                   {nat.code}
                                 </span>
-                                {/* Full-body hint pill on hover */}
-                                <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
-                                  <Maximize2 className="h-2.5 w-2.5" />
-                                  전신보기
+                                {/* Hobby snap hint pill on hover */}
+                                <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+                                  <Maximize2 className="h-2.5 w-2.5 text-[#4ade80]" />
+                                  일상·취미 보기
                                 </span>
                                 {/* Live Working LED Lamp */}
                                 <span
@@ -920,7 +936,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                                   className="flex items-center justify-center gap-1 rounded bg-white/15 py-1 text-[11px] font-semibold text-[#fef3c7] transition hover:bg-white/25"
                                 >
                                   <Maximize2 className="h-3 w-3" />
-                                  전신·서류
+                                  일상·서류
                                 </button>
                               </div>
                             </div>
@@ -1020,7 +1036,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                                   />
                                 </div>
 
-                                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#fafaf9]">
+                                <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#fafaf9]">
                                   <AvatarImage
                                     src={member.avatar}
                                     name={member.name}
@@ -1028,8 +1044,8 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                                     className="h-full w-full transition-transform duration-300 group-hover:scale-105"
                                   />
                                   <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white opacity-0 transition group-hover:opacity-100">
-                                    <Maximize2 className="h-2.5 w-2.5" />
-                                    전신보기
+                                    <Maximize2 className="h-2.5 w-2.5 text-[#4ade80]" />
+                                    일상·취미
                                   </span>
                                 </div>
 
@@ -1068,7 +1084,7 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
                                       className="flex items-center justify-center gap-1 rounded-lg border border-[#d6d3d1] bg-[#fafaf9] py-1.5 text-[11px] font-bold text-[#292524] transition hover:bg-[#f5f5f4]"
                                     >
                                       <Maximize2 className="h-3 w-3" />
-                                      전신·서류
+                                      일상·서류
                                     </button>
                                   </div>
                                 </div>
@@ -1098,30 +1114,71 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
             onClick={(e) => e.stopPropagation()}
             className="flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-white shadow-2xl md:flex-row"
           >
-            {/* LEFT PANE: FULL-BODY HEAD-TO-TOE PHOTOREALISTIC SHOWCASE */}
+            {/* LEFT PANE: OFF-DUTY HOBBY & LIFESTYLE CANDID SHOWCASE */}
             <div
               onClick={() => setIsZoomFullBody(true)}
-              className="group relative flex h-72 w-full shrink-0 cursor-zoom-in items-center justify-center overflow-hidden bg-[#101413] md:h-full md:w-[370px] lg:w-[410px]"
-              title="클릭하면 전신 사진을 전체 화면으로 확대합니다"
+              className="group relative flex h-80 w-full shrink-0 cursor-zoom-in items-center justify-center overflow-hidden bg-[#101413] md:h-full md:w-[390px] lg:w-[430px]"
+              title="클릭하면 사진을 전체 화면으로 크게 확대합니다"
             >
               <AvatarImage
-                src={selectedMember.avatar}
+                src={
+                  showcaseMode === "hobby"
+                    ? selectedMember.hobbyAvatar || selectedMember.avatar
+                    : selectedMember.avatar
+                }
                 name={selectedMember.name}
                 mode="full"
                 className="h-full w-full transition-transform duration-300 group-hover:scale-[1.02]"
               />
 
-              {/* Top Full-Body Badge */}
-              <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
-                <Maximize2 className="h-3 w-3 text-[#4ade80]" />
-                전신 프로필 (클릭 시 전체화면 확대)
+              {/* Top Switcher: Hobby Snap vs Office Work Snap */}
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-black/70 p-1 text-[11px] font-bold text-white backdrop-blur-md ring-1 ring-white/15"
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowcaseMode("hobby")}
+                  className={`rounded-full px-2.5 py-1 transition ${
+                    showcaseMode === "hobby"
+                      ? "bg-[#146c54] text-white"
+                      : "text-white/70 hover:text-white"
+                  }`}
+                >
+                  일상·취미 스냅
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowcaseMode("work")}
+                  className={`rounded-full px-2.5 py-1 transition ${
+                    showcaseMode === "work"
+                      ? "bg-[#146c54] text-white"
+                      : "text-white/70 hover:text-white"
+                  }`}
+                >
+                  사무실 스냅
+                </button>
               </div>
 
-              {/* Bottom Glass Nameplate Overlay */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsZoomFullBody(true);
+                }}
+                className="absolute right-3 top-3 rounded-full bg-black/65 p-2 text-white backdrop-blur-xs transition hover:bg-black/85"
+                title="전체화면 확대"
+              >
+                <Maximize2 className="h-3.5 w-3.5 text-[#4ade80]" />
+              </button>
+
+              {/* Bottom Glass Nameplate & Hobby Overlay */}
               <div className="absolute inset-x-3 bottom-3 rounded-xl border border-white/15 bg-black/65 px-4 py-2.5 text-white backdrop-blur-md">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#6ee7b7]">
-                    {selectedMember.department} · {selectedMember.team}
+                    {showcaseMode === "hobby"
+                      ? HOBBY_CAPTION[selectedMember.id] || "퇴근 후 일상 · 취미 스냅"
+                      : `${selectedMember.department} · ${selectedMember.team} 근무 스냅`}
                   </span>
                   <span className="font-mono text-[11px] text-white/75">
                     {selectedMember.nationality}
@@ -1598,7 +1655,11 @@ export default function IntranetDashboard({ initialStaff, hqPath }: Props) {
             <X className="h-6 w-6" />
           </button>
           <AvatarImage
-            src={selectedMember.avatar}
+            src={
+              showcaseMode === "hobby"
+                ? selectedMember.hobbyAvatar || selectedMember.avatar
+                : selectedMember.avatar
+            }
             name={selectedMember.name}
             mode="full"
             className="max-h-[86vh] w-auto rounded-xl shadow-2xl"

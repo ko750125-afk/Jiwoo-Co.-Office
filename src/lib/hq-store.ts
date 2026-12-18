@@ -18,6 +18,7 @@ export interface StaffMember {
   updatedAt: string;
   order: number;
   avatar: string;
+  hobbyAvatar: string;
   content: string;
   filePath: string;
 }
@@ -40,18 +41,7 @@ export function formatKstNow(): string {
   return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
 }
 
-async function resolveAvatarUrl(id: string, explicitAvatar?: string): Promise<string> {
-  if (explicitAvatar) return explicitAvatar;
-
-  const candidates = [
-    `${id}-full.jpg`,
-    `${id}-full.png`,
-    `${id}-full.webp`,
-    `${id}.jpg`,
-    `${id}.png`,
-    `${id}.webp`,
-  ];
-
+async function resolveFirstExisting(candidates: string[]): Promise<string> {
   for (const filename of candidates) {
     try {
       const stat = await fs.stat(path.join(PUBLIC_AVATARS_DIR, filename));
@@ -61,6 +51,35 @@ async function resolveAvatarUrl(id: string, explicitAvatar?: string): Promise<st
     }
   }
   return "";
+}
+
+async function resolveStaffAvatars(
+  id: string,
+  explicitWork?: string,
+  explicitHobby?: string
+): Promise<{ avatar: string; hobbyAvatar: string }> {
+  const work =
+    explicitWork ||
+    (await resolveFirstExisting([
+      `${id}-work.jpg`,
+      `${id}-work.png`,
+      `${id}-work.webp`,
+      `${id}-full.jpg`,
+      `${id}-full.png`,
+      `${id}.jpg`,
+      `${id}.png`,
+    ]));
+
+  const hobby =
+    explicitHobby ||
+    (await resolveFirstExisting([
+      `${id}-hobby.jpg`,
+      `${id}-hobby.png`,
+      `${id}-hobby.webp`,
+    ])) ||
+    work;
+
+  return { avatar: work, hobbyAvatar: hobby };
 }
 
 export async function getAllStaff(): Promise<StaffMember[]> {
@@ -75,9 +94,10 @@ export async function getAllStaff(): Promise<StaffMember[]> {
     const raw = await fs.readFile(fullPath, "utf-8");
     const parsed = matter(raw);
     const id = String(parsed.data.id || file.replace(/\.md$/, ""));
-    const avatar = await resolveAvatarUrl(
+    const { avatar, hobbyAvatar } = await resolveStaffAvatars(
       id,
-      parsed.data.avatar ? String(parsed.data.avatar) : undefined
+      parsed.data.avatar ? String(parsed.data.avatar) : undefined,
+      parsed.data.hobbyAvatar ? String(parsed.data.hobbyAvatar) : undefined
     );
 
     members.push({
@@ -94,6 +114,7 @@ export async function getAllStaff(): Promise<StaffMember[]> {
       updatedAt: String(parsed.data.updatedAt || ""),
       order: Number(parsed.data.order ?? 99),
       avatar,
+      hobbyAvatar,
       content: parsed.content.trim(),
       filePath: fullPath,
     });
@@ -117,9 +138,10 @@ export async function getStaffById(id: string): Promise<StaffMember | null> {
   try {
     const raw = await fs.readFile(fullPath, "utf-8");
     const parsed = matter(raw);
-    const avatar = await resolveAvatarUrl(
+    const { avatar, hobbyAvatar } = await resolveStaffAvatars(
       safeId,
-      parsed.data.avatar ? String(parsed.data.avatar) : undefined
+      parsed.data.avatar ? String(parsed.data.avatar) : undefined,
+      parsed.data.hobbyAvatar ? String(parsed.data.hobbyAvatar) : undefined
     );
     return {
       id: safeId,
@@ -135,6 +157,7 @@ export async function getStaffById(id: string): Promise<StaffMember | null> {
       updatedAt: String(parsed.data.updatedAt || ""),
       order: Number(parsed.data.order ?? 99),
       avatar,
+      hobbyAvatar,
       content: parsed.content.trim(),
       filePath: fullPath,
     };
@@ -144,7 +167,10 @@ export async function getStaffById(id: string): Promise<StaffMember | null> {
 }
 
 export async function saveStaffMember(
-  member: Omit<StaffMember, "filePath" | "avatar"> & { avatar?: string }
+  member: Omit<StaffMember, "filePath" | "avatar" | "hobbyAvatar"> & {
+    avatar?: string;
+    hobbyAvatar?: string;
+  }
 ): Promise<StaffMember> {
   await fs.mkdir(STAFF_DIR, { recursive: true });
   const safeId = member.id.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -166,21 +192,25 @@ export async function saveStaffMember(
     order: member.order,
   };
 
-  if (member.avatar) {
-    frontmatter.avatar = member.avatar;
-  }
+  if (member.avatar) frontmatter.avatar = member.avatar;
+  if (member.hobbyAvatar) frontmatter.hobbyAvatar = member.hobbyAvatar;
 
   const fileOutput = matter.stringify(`\n${member.content.trim()}\n`, frontmatter);
   await fs.writeFile(fullPath, fileOutput, "utf-8");
   await syncOrgChartMarkdown();
 
-  const avatar = await resolveAvatarUrl(safeId, member.avatar);
+  const { avatar, hobbyAvatar } = await resolveStaffAvatars(
+    safeId,
+    member.avatar,
+    member.hobbyAvatar
+  );
 
   return {
     ...member,
     id: safeId,
     updatedAt,
     avatar,
+    hobbyAvatar,
     filePath: fullPath,
   };
 }
