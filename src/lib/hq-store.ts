@@ -25,10 +25,27 @@ export interface StaffMember {
 
 export const DEPT_ORDER = ["기획부", "개발부", "디자인부", "마케팅부", "재정부"];
 
-const HQ_ROOT = path.join(process.cwd(), "hq-data");
-const STAFF_DIR = path.join(HQ_ROOT, "staff");
-const ORG_CHART_PATH = path.join(HQ_ROOT, "ORG_CHART.md");
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const BUNDLED_HQ_ROOT = path.join(process.cwd(), "hq-data");
+const BUNDLED_STAFF_DIR = path.join(BUNDLED_HQ_ROOT, "staff");
+const TMP_HQ_ROOT = "/tmp/jiwoo-hq-data";
+const TMP_STAFF_DIR = path.join(TMP_HQ_ROOT, "staff");
 const PUBLIC_AVATARS_DIR = path.join(process.cwd(), "public", "avatars");
+
+const BUILTIN_AVATAR_STAFF = new Set([
+  "jeongrihae",
+  "guchulsi",
+  "ohayo",
+  "nihao",
+  "hello",
+  "hansejong",
+  "hwanggeumbi",
+  "honggwanggo",
+  "yugudok",
+  "insuta",
+  "burogu",
+  "donsera",
+]);
 
 export function formatKstNow(): string {
   const now = new Date();
@@ -39,6 +56,52 @@ export function formatKstNow(): string {
   const hh = String(kst.getUTCHours()).padStart(2, "0");
   const min = String(kst.getUTCMinutes()).padStart(2, "0");
   return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+}
+
+async function ensureReadDir(): Promise<string> {
+  if (IS_VERCEL) {
+    try {
+      await fs.access(TMP_STAFF_DIR);
+      return TMP_STAFF_DIR;
+    } catch {
+      return BUNDLED_STAFF_DIR;
+    }
+  }
+  await fs.mkdir(BUNDLED_STAFF_DIR, { recursive: true });
+  return BUNDLED_STAFF_DIR;
+}
+
+async function ensureWriteDir(): Promise<{ staffDir: string; orgPath: string }> {
+  if (IS_VERCEL) {
+    try {
+      await fs.access(TMP_STAFF_DIR);
+    } catch {
+      await fs.mkdir(TMP_STAFF_DIR, { recursive: true });
+      try {
+        const files = await fs.readdir(BUNDLED_STAFF_DIR);
+        for (const f of files) {
+          if (f.endsWith(".md")) {
+            await fs.copyFile(
+              path.join(BUNDLED_STAFF_DIR, f),
+              path.join(TMP_STAFF_DIR, f)
+            );
+          }
+        }
+      } catch {
+        // ignore if empty
+      }
+    }
+    return {
+      staffDir: TMP_STAFF_DIR,
+      orgPath: path.join(TMP_HQ_ROOT, "ORG_CHART.md"),
+    };
+  }
+
+  await fs.mkdir(BUNDLED_STAFF_DIR, { recursive: true });
+  return {
+    staffDir: BUNDLED_STAFF_DIR,
+    orgPath: path.join(BUNDLED_HQ_ROOT, "ORG_CHART.md"),
+  };
 }
 
 async function resolveFirstExisting(candidates: string[]): Promise<string> {
@@ -58,7 +121,7 @@ async function resolveStaffAvatars(
   explicitWork?: string,
   explicitHobby?: string
 ): Promise<{ avatar: string; hobbyAvatar: string }> {
-  const work =
+  let work =
     explicitWork ||
     (await resolveFirstExisting([
       `${id}-work.jpg`,
@@ -70,27 +133,34 @@ async function resolveStaffAvatars(
       `${id}.png`,
     ]));
 
-  const hobby =
+  let hobby =
     explicitHobby ||
     (await resolveFirstExisting([
       `${id}-hobby.jpg`,
       `${id}-hobby.png`,
       `${id}-hobby.webp`,
-    ])) ||
-    work;
+    ]));
 
-  return { avatar: work, hobbyAvatar: hobby };
+  // On Vercel Serverless, public/ static assets live on the Edge CDN rather than /var/task/public
+  if (!work && BUILTIN_AVATAR_STAFF.has(id)) {
+    work = `/avatars/${id}-work.jpg`;
+  }
+  if (!hobby && BUILTIN_AVATAR_STAFF.has(id)) {
+    hobby = `/avatars/${id}-hobby.jpg`;
+  }
+
+  return { avatar: work, hobbyAvatar: hobby || work };
 }
 
 export async function getAllStaff(): Promise<StaffMember[]> {
-  await fs.mkdir(STAFF_DIR, { recursive: true });
-  const files = await fs.readdir(STAFF_DIR);
+  const activeStaffDir = await ensureReadDir();
+  const files = await fs.readdir(activeStaffDir);
   const mdFiles = files.filter((f) => f.endsWith(".md"));
 
   const members: StaffMember[] = [];
 
   for (const file of mdFiles) {
-    const fullPath = path.join(STAFF_DIR, file);
+    const fullPath = path.join(activeStaffDir, file);
     const raw = await fs.readFile(fullPath, "utf-8");
     const parsed = matter(raw);
     const id = String(parsed.data.id || file.replace(/\.md$/, ""));
@@ -116,7 +186,7 @@ export async function getAllStaff(): Promise<StaffMember[]> {
       avatar,
       hobbyAvatar,
       content: parsed.content.trim(),
-      filePath: fullPath,
+      filePath: path.join(BUNDLED_STAFF_DIR, file),
     });
   }
 
@@ -134,7 +204,8 @@ export async function getAllStaff(): Promise<StaffMember[]> {
 
 export async function getStaffById(id: string): Promise<StaffMember | null> {
   const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "");
-  const fullPath = path.join(STAFF_DIR, `${safeId}.md`);
+  const activeStaffDir = await ensureReadDir();
+  const fullPath = path.join(activeStaffDir, `${safeId}.md`);
   try {
     const raw = await fs.readFile(fullPath, "utf-8");
     const parsed = matter(raw);
@@ -159,7 +230,7 @@ export async function getStaffById(id: string): Promise<StaffMember | null> {
       avatar,
       hobbyAvatar,
       content: parsed.content.trim(),
-      filePath: fullPath,
+      filePath: path.join(BUNDLED_STAFF_DIR, `${safeId}.md`),
     };
   } catch {
     return null;
@@ -172,9 +243,9 @@ export async function saveStaffMember(
     hobbyAvatar?: string;
   }
 ): Promise<StaffMember> {
-  await fs.mkdir(STAFF_DIR, { recursive: true });
+  const { staffDir } = await ensureWriteDir();
   const safeId = member.id.replace(/[^a-zA-Z0-9_-]/g, "");
-  const fullPath = path.join(STAFF_DIR, `${safeId}.md`);
+  const fullPath = path.join(staffDir, `${safeId}.md`);
   const updatedAt = formatKstNow();
 
   const frontmatter: Record<string, unknown> = {
@@ -211,13 +282,14 @@ export async function saveStaffMember(
     updatedAt,
     avatar,
     hobbyAvatar,
-    filePath: fullPath,
+    filePath: path.join(BUNDLED_STAFF_DIR, `${safeId}.md`),
   };
 }
 
 export async function deleteStaffMember(id: string): Promise<boolean> {
   const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "");
-  const fullPath = path.join(STAFF_DIR, `${safeId}.md`);
+  const { staffDir } = await ensureWriteDir();
+  const fullPath = path.join(staffDir, `${safeId}.md`);
   try {
     await fs.unlink(fullPath);
     await syncOrgChartMarkdown();
@@ -228,6 +300,7 @@ export async function deleteStaffMember(id: string): Promise<boolean> {
 }
 
 export async function syncOrgChartMarkdown(): Promise<void> {
+  const { orgPath } = await ensureWriteDir();
   const staff = await getAllStaff();
   const today = formatKstNow().split(" ")[0];
   const deptSet = Array.from(new Set(staff.map((s) => s.department)));
@@ -265,5 +338,5 @@ ${rows}
 ${routingLines}
 `;
 
-  await fs.writeFile(ORG_CHART_PATH, md, "utf-8");
+  await fs.writeFile(orgPath, md, "utf-8");
 }

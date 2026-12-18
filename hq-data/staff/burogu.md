@@ -7,9 +7,9 @@ team: 블로그팀
 nationality: 한국
 role: 어학 SEO 블로그 원고 자동 작성 · 이미지/표 구성 · 블로그 업로드 자동화
 projectPath: "D:\\000_New Projects"
-status: 대기중
+status: 근무중
 currentTask: 운영 블로그 플랫폼(네이버/티스토리/워드프레스 등) 및 SEO 포스팅 자동화 스크립트 확인 대기
-updatedAt: "2026-12-18 09:00"
+updatedAt: "2026-12-18 13:15"
 order: 10
 ---
 
