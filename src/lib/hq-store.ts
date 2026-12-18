@@ -42,12 +42,22 @@ export function formatKstNow(): string {
 
 async function resolveAvatarUrl(id: string, explicitAvatar?: string): Promise<string> {
   if (explicitAvatar) return explicitAvatar;
-  for (const ext of ["png", "jpg", "webp"]) {
+
+  const candidates = [
+    `${id}-full.jpg`,
+    `${id}-full.png`,
+    `${id}-full.webp`,
+    `${id}.jpg`,
+    `${id}.png`,
+    `${id}.webp`,
+  ];
+
+  for (const filename of candidates) {
     try {
-      await fs.access(path.join(PUBLIC_AVATARS_DIR, `${id}.${ext}`));
-      return `/avatars/${id}.${ext}`;
+      const stat = await fs.stat(path.join(PUBLIC_AVATARS_DIR, filename));
+      return `/avatars/${filename}?v=${Math.floor(stat.mtimeMs)}`;
     } catch {
-      // try next extension
+      // try next candidate
     }
   }
   return "";

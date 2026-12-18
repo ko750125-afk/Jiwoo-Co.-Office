@@ -6,10 +6,10 @@ department: 개발부
 team: 개발2팀(중국어)
 nationality: 중국
 role: 중국어 학습 PWA 사이트 기획 · 풀스택 개발 · 병음/성조 학습 기능 구현
-projectPath: "D:\\000_New Projects"
+projectPath: 'D:\000_New Projects'
 status: 대기중
 currentTask: 중국어 학습 PWA 프로젝트 경로 연결 및 성조·병음 UI 요구사항 파악 대기
-updatedAt: "2026-12-18 09:09"
+updatedAt: '2026-12-18 09:41'
 order: 4
 ---
 
