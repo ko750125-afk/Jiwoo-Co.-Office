@@ -1,0 +1,27 @@
+{
+  "name": "jiwoo-and-co-hq",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jiwoo & Co. 사내 조직도 · 직원별 마크다운 인수인계 본부 및 인트라넷 대시보드",
+  "scripts": {
+    "dev": "node ./scripts/run-next.cjs dev -p 3000",
+    "build": "node ./scripts/run-next.cjs build",
+    "start": "node ./scripts/run-next.cjs start -p 3000"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.9",
+    "@types/node": "^22.13.5",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.8.2"
+  }
+}
